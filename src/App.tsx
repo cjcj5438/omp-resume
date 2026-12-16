@@ -95,8 +95,8 @@ function App() {
   const [superagentTarget, setSuperagentTarget] = useState<{ id: string; seq: number } | null>(null);
   const [deleteTargets, setDeleteTargets] = useState<DeleteTarget[] | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  // 速查表远程数据（CONTRACT §27）：App 级只拉一次（force=false 优先缓存），切页不重复拉；
-  // CheatSheetView 按需挂载（非 keep-alive），状态留在 App 层，手动刷新走 force=true。
+  // 速查表远程数据（CONTRACT §27）：App 级启动内只拉一次（force=true 远程优先），切页不重复拉；
+  // CheatSheetView 按需挂载（非 keep-alive），状态留在 App 层，手动刷新走同一 force=true 路径。
   const [cheatsheetData, setCheatsheetData] = useState<CheatSheetData | undefined>(undefined);
   const [cheatsheetDetails, setCheatsheetDetails] = useState<Record<string, OmpCommandDetail> | undefined>(undefined);
   const [cheatsheetLabel, setCheatsheetLabel] = useState<string | undefined>(undefined);
@@ -118,7 +118,9 @@ function App() {
   const ensureCheatsheetRemote = useCallback(() => {
     if (cheatsheetLoadedRef.current) return;
     cheatsheetLoadedRef.current = true;
-    void applyCheatsheetRemote(false);
+    // 每次启动首次进入速查表时远程优先（force=true）：后端远程 → 缓存 → 内置依次兜底，
+    // 否则缓存命中后用户永远看不到文档更新；切页回来由 cheatsheetLoadedRef 守卫不重复拉。
+    void applyCheatsheetRemote(true);
   }, [applyCheatsheetRemote]);
   // 路由栈：栈顶是当前路由；配置类路由切换时常驻组件不卸载。
   const [history, setHistory] = useState<Route[]>(["sessions"]);
@@ -632,7 +634,8 @@ function App() {
     }
   }, [addToast, appVersion, update]);
 
-  // 速查表远程数据：首次进入速查表页时拉一次（force=false 优先缓存），切页回来不重复拉。
+  // 速查表远程数据：每次启动首次进入速查表页时远程优先拉一次（force=true，失败由后端回退
+  // 缓存/内置），手动刷新走同一路径；切页回来不重复拉。
   useEffect(() => {
     if (route === "cheatsheet") ensureCheatsheetRemote();
   }, [route, ensureCheatsheetRemote]);

@@ -404,6 +404,29 @@ describe("速查表页", () => {
     fireEvent.click(screen.getByRole("button", { name: "速查表" }));
     expect(await screen.findByRole("heading", { name: "速查表" })).toBeInTheDocument();
   });
+
+  it("首次进入速查表以 forceRefresh=true 远程优先拉取（且只拉一次）", async () => {
+    await installMockBackend();
+    render(<App />);
+    await screen.findByText(S1);
+
+    // 在 mockIPC 已安装的 invoke 外包一层，记录 get_cheatsheet_remote 的参数。
+    const internals = (window as unknown as {
+      __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: unknown) => Promise<unknown> };
+    }).__TAURI_INTERNALS__;
+    const originalInvoke = internals?.invoke;
+    expect(originalInvoke).toBeInstanceOf(Function);
+    const remoteArgs: unknown[] = [];
+    internals!.invoke = (cmd: string, args?: unknown) => {
+      if (cmd === "get_cheatsheet_remote") remoteArgs.push(args);
+      return originalInvoke!(cmd, args);
+    };
+
+    fireEvent.click(screen.getByRole("button", { name: "速查表" }));
+    expect(await screen.findByRole("heading", { name: "速查表" })).toBeInTheDocument();
+    await waitFor(() => expect(remoteArgs).toHaveLength(1));
+    expect(remoteArgs[0]).toEqual(expect.objectContaining({ forceRefresh: true }));
+  });
 });
 
 const PINS_KEY = "omp-resume:pins:v1";

@@ -2670,16 +2670,18 @@ Rust 侧用 `serde_json::Value` 防御式读取手写校验（`cheatsheet::valid
   `cheatsheet-cache.json`，内容 `{"verified":bool,"payload":…}`；写临时文件后
   rename 原子替换。裸 payload 文件也兼容读（`verified=false`）。
 - `get_cheatsheet_remote { forceRefresh }`：`force=false` 时缓存存在且合法直接
-  返回 `cache`（秒开），否则拉远程；`force=true` 强制拉远程，失败回退缓存；
+  返回 `cache`（秒开），否则拉远程；`force=true` 远程优先，失败回退缓存；
   都不行返回 `builtin` 且 `payload=null`（前端用静态内置数据，`note` 恒为中文说明）。
   远程成功写缓存并返回 `remote`。整个命令永不因网络问题报错（除不可恢复 IO
   外），失败信息汇总进返回的 `note`（中文）供 UI 提示。
 - 返回 `{source:"remote"|"cache"|"builtin", verified:bool, payload, note}`，
   与 `src/types.ts` 的 `CheatSheetRemoteResult` 逐字段对应；`api.ts` 的
   `getCheatsheetRemote(forceRefresh)` 封装同仓库风格（后端基本不抛错）。
-- App 层只拉一次：进入速查表页时 `getCheatsheetRemote(false)`（CheatSheetView
-  按需挂载、非 keep-alive，状态留 App 层，避免每次切页重复拉远程）；
-  页头「刷新远程数据」走 `force=true`。`sourceLabel`：remote→「远程最新 ·
+- App 层启动内只拉一次：每次启动首次进入速查表页时 `getCheatsheetRemote(true)`
+  远程优先（CheatSheetView 按需挂载、非 keep-alive，状态留 App 层，切页回来不重复拉）；
+  若走 `force=false` 且缓存已写入，之后的启动会永远命中缓存、拉不到文档更新，故首进必须
+  走远程优先（失败由后端回退缓存/内置）；页头「刷新远程数据」走同一 `force=true` 路径。
+  `force=false` 保留纯缓存语义（命中直接返回、不拉远程）。`sourceLabel`：remote→「远程最新 ·
   <ompVersion>」（verified 时加「已验签」）、cache→「本地缓存 · <版本>」、
   builtin→不显示。已装版本与速查基准版本不一致仍用现有版本提示逻辑（基于 bundle
   的 `ompVersion`）。

@@ -573,12 +573,24 @@ fn make_result(
 }
 
 /// 主逻辑（不依赖 Tauri，便于单测缓存路径）：
-/// - `force_refresh=false`：缓存存在且合法直接返回 `cache`，否则拉远程；
-/// - `force_refresh=true`：强制拉远程，失败回退缓存；
+/// - `force_refresh=false`：缓存存在且合法直接返回 `cache`（纯缓存路径，不拉远程），否则拉远程；
+/// - `force_refresh=true`：远程优先，失败回退缓存；
 /// - 都不行返回 `builtin`（payload=null，前端用静态内置数据）。
+///
+/// App 每次启动首次进入速查表走 `force_refresh=true`（远程优先），否则缓存命中后
+/// 用户永远看不到文档更新；`force=false` 仅保留为纯缓存语义。
 ///
 /// 永不因网络问题报错；失败原因汇总进 `note`（中文）。
 pub fn get_cheatsheet_remote_impl(data_dir: &Path, force_refresh: bool) -> CheatSheetRemoteResult {
+    get_cheatsheet_remote_with(data_dir, force_refresh, fetch_remote)
+}
+
+/// 可注入 fetch 的主逻辑（测试用闭包钉死远程优先/回退链路，不引入新依赖）。
+fn get_cheatsheet_remote_with(
+    data_dir: &Path,
+    force_refresh: bool,
+    fetch: impl FnOnce() -> Result<(Value, bool, Option<String>), String>,
+) -> CheatSheetRemoteResult {
     let mut notes: Vec<String> = Vec::new();
 
     if !force_refresh {
@@ -591,7 +603,7 @@ pub fn get_cheatsheet_remote_impl(data_dir: &Path, force_refresh: bool) -> Cheat
         }
     }
 
-    match fetch_remote() {
+    match fetch() {
         Ok((payload, verified, fetch_note)) => {
             let mut note = fetch_note;
             if let Err(r) = write_cache(data_dir, &payload, verified) {
@@ -844,6 +856,75 @@ mod tests {
         assert!(!result.verified);
         assert!(result.payload.is_some());
         assert!(result.note.is_none());
+    }
+
+    fn payload_with_version(version: &str) -> Value {
+        let mut p = valid_payload();
+        p["ompVersion"] = json!(version);
+        p
+    }
+
+    #[test]
+    fn force_true_remote_first_overwrites_stale_cache() {
+        let dir = tempdir().unwrap();
+        write_cache(dir.path(), &payload_with_version("19.6.0"), false).unwrap();
+        let new_payload = payload_with_version("19.7.0");
+        let result =
+            get_cheatsheet_remote_with(dir.path(), true, || Ok((new_payload.clone(), false, None)));
+        assert_eq!(result.source, "remote");
+        assert_eq!(
+            result.payload.as_ref().unwrap()["ompVersion"],
+            json!("19.7.0")
+        );
+        let (cached, _) = read_cache(dir.path()).unwrap().unwrap();
+        assert_eq!(
+            cached["ompVersion"],
+            json!("19.7.0"),
+            "缓存应被原子覆盖为新版"
+        );
+    }
+
+    #[test]
+    fn force_true_fetch_failure_falls_back_to_cache() {
+        let dir = tempdir().unwrap();
+        write_cache(dir.path(), &payload_with_version("19.6.0"), false).unwrap();
+        let result = get_cheatsheet_remote_with(dir.path(), true, || {
+            Err("curl 拉取失败：网络不可达".to_string())
+        });
+        assert_eq!(result.source, "cache");
+        assert_eq!(
+            result.payload.as_ref().unwrap()["ompVersion"],
+            json!("19.6.0")
+        );
+        let note = result.note.expect("回退缓存应带说明");
+        assert!(note.contains("远程拉取失败"), "note 应说明远程失败：{note}");
+    }
+
+    #[test]
+    fn force_true_no_cache_fetch_failure_is_builtin() {
+        let dir = tempdir().unwrap();
+        let result = get_cheatsheet_remote_with(dir.path(), true, || {
+            Err("curl 拉取失败：网络不可达".to_string())
+        });
+        assert_eq!(result.source, "builtin");
+        assert!(result.payload.is_none());
+    }
+
+    #[test]
+    fn force_false_cache_hit_never_calls_fetch() {
+        let dir = tempdir().unwrap();
+        write_cache(dir.path(), &payload_with_version("19.6.0"), false).unwrap();
+        let called = std::cell::Cell::new(false);
+        let result = get_cheatsheet_remote_with(dir.path(), false, || {
+            called.set(true);
+            Ok((payload_with_version("19.7.0"), false, None))
+        });
+        assert_eq!(result.source, "cache");
+        assert_eq!(
+            result.payload.as_ref().unwrap()["ompVersion"],
+            json!("19.6.0")
+        );
+        assert!(!called.get(), "force=false 命中缓存时不得调用 fetch");
     }
 
     #[test]
