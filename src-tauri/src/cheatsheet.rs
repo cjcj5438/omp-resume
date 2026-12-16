@@ -16,7 +16,8 @@ use serde_json::{json, Map, Value};
 use crate::model::{AppResult, CheatSheetRemoteResult};
 
 /// 远程速查表 JSON（作者仓库 main 分支根目录）。
-pub const REMOTE_URL: &str = "https://raw.githubusercontent.com/cjcj5438/omp-resume/main/cheatsheet.json";
+pub const REMOTE_URL: &str =
+    "https://raw.githubusercontent.com/cjcj5438/omp-resume/main/cheatsheet.json";
 /// 远程速查表 minisign 签名（与 JSON 同路径，后缀 `.sig`）。
 pub const REMOTE_SIG_URL: &str =
     "https://raw.githubusercontent.com/cjcj5438/omp-resume/main/cheatsheet.json.sig";
@@ -41,7 +42,9 @@ fn norm_name(s: &str) -> String {
 }
 
 fn req_non_empty_str<'a>(obj: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
-    obj.get(key).and_then(Value::as_str).filter(|s| !s.trim().is_empty())
+    obj.get(key)
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
 }
 
 /// 缺失 → 空数组；存在但不是字符串数组 → Err。
@@ -53,12 +56,18 @@ fn opt_str_arr(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<Vec<Str
             for item in items {
                 match item.as_str() {
                     Some(s) => out.push(s.to_owned()),
-                    None => return Err(format!("速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组")),
+                    None => {
+                        return Err(format!(
+                            "速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组"
+                        ))
+                    }
                 }
             }
             Ok(out)
         }
-        Some(_) => Err(format!("速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组")),
+        Some(_) => Err(format!(
+            "速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组"
+        )),
     }
 }
 
@@ -75,7 +84,9 @@ fn opt_str_field(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<Strin
 fn req_str_field(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<String, String> {
     match obj.get(key) {
         Some(Value::String(s)) => Ok(s.clone()),
-        _ => Err(format!("速查表字段格式非法：{ctx} 的 {key} 缺失或必须是字符串")),
+        _ => Err(format!(
+            "速查表字段格式非法：{ctx} 的 {key} 缺失或必须是字符串"
+        )),
     }
 }
 
@@ -88,12 +99,18 @@ fn req_str_arr(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<Vec<Str
             for item in items {
                 match item.as_str() {
                     Some(s) => out.push(s.to_owned()),
-                    None => return Err(format!("速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组")),
+                    None => {
+                        return Err(format!(
+                            "速查表字段格式非法：{ctx} 的 {key} 必须是字符串数组"
+                        ))
+                    }
                 }
             }
             Ok(out)
         }
-        _ => Err(format!("速查表字段格式非法：{ctx} 的 {key} 缺失或必须是字符串数组")),
+        _ => Err(format!(
+            "速查表字段格式非法：{ctx} 的 {key} 缺失或必须是字符串数组"
+        )),
     }
 }
 
@@ -105,14 +122,24 @@ struct SlashEntry {
 }
 
 /// 条目必填非空字符串字段（缺失/类型错/空字符串一律拒绝，原因含条目上下文）。
-fn req_entry_str(obj: &Map<String, Value>, key: &str, label: &str, ctx: &str) -> Result<String, String> {
+fn req_entry_str(
+    obj: &Map<String, Value>,
+    key: &str,
+    label: &str,
+    ctx: &str,
+) -> Result<String, String> {
     req_non_empty_str(obj, key)
         .map(str::to_owned)
         .ok_or_else(|| format!("速查表{label}条目缺少必填字段 {key}：{ctx}"))
 }
 
 /// 可选字符串字段：存在时必须为字符串（内容可空）。
-fn opt_entry_str(obj: &Map<String, Value>, key: &str, label: &str, ctx: &str) -> Result<(), String> {
+fn opt_entry_str(
+    obj: &Map<String, Value>,
+    key: &str,
+    label: &str,
+    ctx: &str,
+) -> Result<(), String> {
     match obj.get(key) {
         None => Ok(()),
         Some(Value::String(_)) => Ok(()),
@@ -169,7 +196,9 @@ fn validate_steps(
                 return Err(format!("速查表{label}步骤缺少命令：{ctx}"));
             };
             if req_non_empty_str(step_obj, step_text).is_none() {
-                return Err(format!("速查表{label}步骤缺少必填字段 {step_text}：{ctx} 的 {cmd}"));
+                return Err(format!(
+                    "速查表{label}步骤缺少必填字段 {step_text}：{ctx} 的 {cmd}"
+                ));
             }
             if field == "learningPaths" {
                 opt_entry_str(step_obj, "tryIt", label, &ctx)?;
@@ -248,7 +277,9 @@ pub fn validate_payload(v: &Value) -> Result<(), String> {
             for ex in &examples {
                 let head = first_token(ex).unwrap_or("").to_lowercase();
                 if !allowed.contains(&head) {
-                    return Err(format!("速查表命令示例首 token 不符：{name} 的示例「{ex}」"));
+                    return Err(format!(
+                        "速查表命令示例首 token 不符：{name} 的示例「{ex}」"
+                    ));
                 }
             }
             let norm = norm_name(&name);
@@ -297,7 +328,9 @@ pub fn validate_payload(v: &Value) -> Result<(), String> {
             let first = toks.next().unwrap_or("");
             let second = toks.next().unwrap_or("");
             if first != "omp" || second != name {
-                return Err(format!("速查表终端子命令示例格式不符（须以 omp {name} 开头）：{name} 的示例「{ex}」"));
+                return Err(format!(
+                    "速查表终端子命令示例格式不符（须以 omp {name} 开头）：{name} 的示例「{ex}」"
+                ));
             }
         }
         if !cli_names.insert(name.to_lowercase()) {
@@ -323,13 +356,17 @@ pub fn validate_payload(v: &Value) -> Result<(), String> {
             entries.iter().map(|e| (e.norm.clone(), e)).collect();
         for (key, detail) in details {
             let Some(entry) = by_norm.get(&norm_name(key)) else {
-                return Err(format!("速查表详解条目不存在（details key 无对应斜杠命令）：{key}"));
+                return Err(format!(
+                    "速查表详解条目不存在（details key 无对应斜杠命令）：{key}"
+                ));
             };
             let Some(dobj) = detail.as_object() else {
                 return Err(format!("速查表详解条目格式非法：{key}"));
             };
             if dobj.contains_key("when") && dobj.get("when").and_then(Value::as_str).is_none() {
-                return Err(format!("速查表详解字段格式非法：{key} 的 when 必须是字符串"));
+                return Err(format!(
+                    "速查表详解字段格式非法：{key} 的 when 必须是字符串"
+                ));
             }
             let _ = opt_str_arr(dobj, "cautions", key)?;
             let _ = opt_str_arr(dobj, "related", key)?;
@@ -349,7 +386,9 @@ pub fn validate_payload(v: &Value) -> Result<(), String> {
                     }
                 }
             } else if dobj.contains_key("params") {
-                return Err(format!("速查表详解字段格式非法：{key} 的 params 必须是数组"));
+                return Err(format!(
+                    "速查表详解字段格式非法：{key} 的 params 必须是数组"
+                ));
             }
         }
     }
@@ -372,8 +411,8 @@ fn cache_path(data_dir: &Path) -> PathBuf {
 /// 写缓存：同目录临时文件 + 原子 rename（复用 `util::PendingAtomic`）。
 fn write_cache(data_dir: &Path, payload: &Value, verified: bool) -> Result<(), String> {
     let wrapper = json!({ "verified": verified, "payload": payload });
-    let mut bytes = serde_json::to_vec_pretty(&wrapper)
-        .map_err(|e| format!("无法序列化速查表缓存：{e}"))?;
+    let mut bytes =
+        serde_json::to_vec_pretty(&wrapper).map_err(|e| format!("无法序列化速查表缓存：{e}"))?;
     bytes.push(b'\n');
     fs::create_dir_all(data_dir).map_err(|e| format!("无法创建速查表缓存目录：{e}"))?;
     let dest = cache_path(data_dir);
@@ -393,8 +432,10 @@ fn read_cache(data_dir: &Path) -> Result<Option<(Value, bool)>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("读取本地速查表缓存失败：{e}")),
     };
-    let text = String::from_utf8(bytes).map_err(|e| format!("本地速查表缓存不是 UTF-8 文本：{e}"))?;
-    let value: Value = serde_json::from_str(&text).map_err(|e| format!("本地速查表缓存格式非法：{e}"))?;
+    let text =
+        String::from_utf8(bytes).map_err(|e| format!("本地速查表缓存不是 UTF-8 文本：{e}"))?;
+    let value: Value =
+        serde_json::from_str(&text).map_err(|e| format!("本地速查表缓存格式非法：{e}"))?;
     let (payload, verified) = match value.as_object().and_then(|o| o.get("payload")) {
         Some(p) => {
             let verified = value
@@ -422,7 +463,10 @@ fn curl_get(url: &str) -> Result<Vec<u8>, String> {
     if !output.status.success() {
         let detail = String::from_utf8_lossy(&output.stderr).trim().to_owned();
         return Err(if detail.is_empty() {
-            format!("curl 拉取失败（退出码 {}）：{url}", output.status.code().unwrap_or(-1))
+            format!(
+                "curl 拉取失败（退出码 {}）：{url}",
+                output.status.code().unwrap_or(-1)
+            )
         } else {
             format!("curl 拉取失败：{detail}")
         });
@@ -434,7 +478,11 @@ fn curl_get(url: &str) -> Result<Vec<u8>, String> {
 }
 
 fn find_minisign() -> Option<PathBuf> {
-    for cand in ["/opt/homebrew/bin/minisign", "/usr/local/bin/minisign", "/usr/bin/minisign"] {
+    for cand in [
+        "/opt/homebrew/bin/minisign",
+        "/usr/local/bin/minisign",
+        "/usr/bin/minisign",
+    ] {
         let p = PathBuf::from(cand);
         if p.is_file() {
             return Some(p);
@@ -505,8 +553,10 @@ fn verify_minisign(json_bytes: &[u8], sig_bytes: &[u8]) -> VerifyOutcome {
 /// 无 minisign 或签名拉不到时用 HTTPS 结果并标注未验签。
 fn fetch_remote() -> Result<(Value, bool, Option<String>), String> {
     let bytes = curl_get(REMOTE_URL)?;
-    let text = String::from_utf8(bytes.clone()).map_err(|e| format!("远程速查表不是 UTF-8 文本：{e}"))?;
-    let payload: Value = serde_json::from_str(&text).map_err(|e| format!("远程速查表 JSON 解析失败：{e}"))?;
+    let text =
+        String::from_utf8(bytes.clone()).map_err(|e| format!("远程速查表不是 UTF-8 文本：{e}"))?;
+    let payload: Value =
+        serde_json::from_str(&text).map_err(|e| format!("远程速查表 JSON 解析失败：{e}"))?;
     validate_payload(&payload).map_err(|r| format!("远程速查表校验失败：{r}"))?;
 
     let mut verified = false;
@@ -526,7 +576,12 @@ fn fetch_remote() -> Result<(Value, bool, Option<String>), String> {
     Ok((payload, verified, note))
 }
 
-fn make_result(source: &str, verified: bool, payload: Option<Value>, note: Option<String>) -> CheatSheetRemoteResult {
+fn make_result(
+    source: &str,
+    verified: bool,
+    payload: Option<Value>,
+    note: Option<String>,
+) -> CheatSheetRemoteResult {
     CheatSheetRemoteResult {
         source: source.to_owned(),
         verified,
@@ -545,7 +600,9 @@ pub fn get_cheatsheet_remote_impl(data_dir: &Path, force_refresh: bool) -> Cheat
 
     if !force_refresh {
         match read_cache(data_dir) {
-            Ok(Some((payload, verified))) => return make_result("cache", verified, Some(payload), None),
+            Ok(Some((payload, verified))) => {
+                return make_result("cache", verified, Some(payload), None)
+            }
             Ok(None) => {}
             Err(r) => notes.push(r),
         }
@@ -747,7 +804,10 @@ mod tests {
             let mut v = valid_payload();
             mutate(&mut v);
             let err = validate_payload(&v).unwrap_err();
-            assert!(err.contains(needle), "{label} 原因应含条目名（{needle}）：{err}");
+            assert!(
+                err.contains(needle),
+                "{label} 原因应含条目名（{needle}）：{err}"
+            );
         }
     }
 
@@ -755,13 +815,19 @@ mod tests {
     fn validate_rejects_missing_step_entry_fields() {
         // 学习路径删 title、组合步骤删 note 必须在写缓存前拒绝（前端渲染会直接解引用）。
         let mut v = valid_payload();
-        v["learningPaths"][0].as_object_mut().unwrap().remove("title");
+        v["learningPaths"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("title");
         let err = validate_payload(&v).unwrap_err();
         assert!(err.contains("p1"), "原因应含条目 id：{err}");
         assert!(err.contains("title"), "原因应含字段名：{err}");
 
         let mut v = valid_payload();
-        v["combos"][0]["steps"][0].as_object_mut().unwrap().remove("note");
+        v["combos"][0]["steps"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("note");
         let err = validate_payload(&v).unwrap_err();
         assert!(err.contains("c1"), "原因应含条目 id：{err}");
         assert!(err.contains("note"), "原因应含字段名：{err}");
