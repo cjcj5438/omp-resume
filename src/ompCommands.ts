@@ -1,13 +1,13 @@
 /**
  * omp 内置斜杠命令速查数据（手写静态表）。
  *
- * 基准：上游 v19.1.1 的统一内置注册表（89 条内置命令）。
- * https://github.com/can1357/oh-my-pi/tree/v19.1.1/packages/coding-agent/src/slash-commands
+ * 基准：上游 v19.7.0 的统一内置注册表（96 条内置命令）。
+ * https://github.com/can1357/oh-my-pi/tree/v19.7.0/packages/coding-agent/src/slash-commands
  * 对照该标签的 builtin-registry.ts 和 builtin-*.ts 校对名称、参数及别名。
  * TUI 的 `/` 补全可核对完整条目；RPC `get_available_commands` 只覆盖 RPC 可用的子集。
  * 随包发布的 /review、/green、/annotate 单列「扩展命令」，不收录 /skill:* 或本机自定义命令。
  */
-export const OMP_VERSION = "19.1.1";
+export const OMP_VERSION = "19.7.0";
 
 export interface OmpCommand {
   /** 不带前导 `/` 的命令名，如 "compact"。 */
@@ -27,6 +27,8 @@ export interface OmpCommand {
    * 不出现 `args` 里没有的 flag 或子命令。
    */
   examples: string[];
+  /** 本命令首次出现的 omp 版本（如 "19.7.0"）；既有命令不填，不编造引入版本。未来 cheatsheet.json 同字段兼容。 */
+  since?: string;
 }
 
 export interface OmpCommandGroup {
@@ -40,16 +42,17 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
     commands: [
       { name: "new", aliases: [], args: "", zh: "开始一个新会话", tag: "会话", examples: ["/new"] },
       { name: "delete", aliases: [], args: "", zh: "删除当前会话并开始新会话", tag: "会话", examples: ["/delete"] },
-      { name: "resume", aliases: [], args: "[session id|@claude|@codex]", zh: "恢复另一个会话，可按编号选择", tag: "核心", examples: ["/resume", "/resume 01a0285c", "/resume @claude"] },
+      { name: "resume", aliases: [], args: "[session id|@claude|@codex|@agy]", zh: "恢复另一个会话，可按编号选择", tag: "核心", examples: ["/resume", "/resume 01a0285c", "/resume @agy"] },
       { name: "pin", aliases: [], args: "[session id]", zh: "把会话置顶到恢复列表顶部（再执行一次取消置顶）", tag: "会话", examples: ["/pin", "/pin 01a0285c"] },
       { name: "unpin", aliases: [], args: "[session id]", zh: "把会话从恢复列表顶部取消置顶", tag: "会话", examples: ["/unpin", "/unpin 01a0285c"] },
       { name: "rename", aliases: [], args: "[title]", zh: "重命名当前会话，缺省自动生成", tag: "会话", examples: ["/rename", "/rename <新标题>"] },
-      { name: "move", aliases: [], args: "[<path>]", zh: "把当前会话搬到另一目录", tag: "会话", examples: ["/move", "/move <目标目录>"] },
+      { name: "move", aliases: ["cd"], args: "[<path>]", zh: "把当前会话搬到另一目录（别名 /cd）", tag: "会话", examples: ["/move", "/move <目标目录>", "/cd <目标目录>"] },
       { name: "branch", aliases: ["rewind"], args: "", zh: "回退到某条消息，原路径保留为分支", tag: "会话", examples: ["/branch", "/rewind"] },
       { name: "fork", aliases: [], args: "[pane|window|tab]", zh: "分叉当前会话，在新终端面板或窗口打开", tag: "会话", examples: ["/fork", "/fork window", "/fork tab"] },
       { name: "tree", aliases: [], args: "", zh: "浏览会话树并切换分支", tag: "会话", examples: ["/tree"] },
-      { name: "session", aliases: [], args: "[info|delete|pin [account]]", zh: "会话管理：查看信息、删除、给本会话绑定 OAuth 账号", tag: "会话", examples: ["/session", "/session info", "/session pin"] },
+      { name: "session", aliases: [], args: "[info|delete|pin [account]|unpin]", zh: "会话管理：查看信息、删除、给本会话绑定或取消绑定 OAuth 账号", tag: "会话", examples: ["/session", "/session info", "/session pin"] },
       { name: "queue", aliases: [], args: "<message>", zh: "把消息排到 agent 本轮结束后发送", tag: "会话", examples: ["/queue <要排到本轮结束后的消息>"] },
+      { name: "schedule", aliases: [], args: "<2h30m|14:05|reset> <prompt> | list | cancel <id|all>", zh: "延时/定时发 prompt：时长后、指定时刻或限额重置时发出", tag: "会话", examples: ["/schedule list", "/schedule reset <限额重置后要发的提示>", "/schedule 2h30m <延时后要发的提示>"], since: "19.7.0" },
       { name: "btw", aliases: [], args: "[question]", zh: "提一个旁支问题，或浏览本会话的旁问历史", tag: "会话", examples: ["/btw", "/btw <旁支问题>"] },
       { name: "copy", aliases: [], args: "", zh: "从对话中挑选文本或代码复制", tag: "会话", examples: ["/copy"] },
       { name: "open", aliases: [], args: "", zh: "在浏览器打开对话中最近的链接（多条时先用 /copy 挑选）", tag: "会话", examples: ["/open"] },
@@ -64,6 +67,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "clear", aliases: [], args: "", zh: "就地清空上下文，会话保留", tag: "上下文", examples: ["/clear"] },
       { name: "fresh", aliases: [], args: "", zh: "重置模型连接状态，不改动本地记录", tag: "上下文", examples: ["/fresh"] },
       { name: "compact", aliases: [], args: "[soft|remote|snapcompact|handoff] [focus]", zh: "手动压缩会话上下文", tag: "上下文", examples: ["/compact", "/compact remote 保留接口签名", "/compact handoff 保留交接要点"] },
+      { name: "refresh", aliases: [], args: "", zh: "立即应用挂起的上下文变更（工具/MCP/技能/设置），代价是断一次 prompt cache", tag: "上下文", examples: ["/refresh"], since: "19.7.0" },
       { name: "shake", aliases: [], args: "[elide|images|thinking]", zh: "丢弃工具结果等臃肿内容", tag: "上下文", examples: ["/shake", "/shake images", "/shake thinking"] },
       { name: "handoff", aliases: [], args: "[focus instructions]", zh: "在后台生成交接摘要并原地压缩（同 /compact handoff）", tag: "上下文", examples: ["/handoff", "/handoff 保留失败排查过程"] },
       { name: "context", aliases: [], args: "", zh: "查看上下文占用明细", tag: "上下文", examples: ["/context"] },
@@ -75,6 +79,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "plan", aliases: [], args: "[prompt]", zh: "切换计划模式，先规划再执行", tag: "模式", examples: ["/plan", "/plan <要规划的需求>"] },
       { name: "plan-review", aliases: [], args: "", zh: "重新打开最新计划评审（仅计划模式）", tag: "模式", examples: ["/plan-review"] },
       { name: "vibe", aliases: [], args: "[prompt]", zh: "切换 vibe 模式：由主会话指挥常驻的 fast/good 工作会话（自身仅只读工具）", tag: "模式", examples: ["/vibe", "/vibe <交给并行会话的目标>"] },
+      { name: "precise", aliases: [], args: "[prompt]", zh: "开关精确模式：Jev 检测到偷工减料时自动续跑", tag: "模式", examples: ["/precise", "/precise <要精确完成的目标>"], since: "19.7.0" },
       { name: "goal", aliases: [], args: "[objective] | set|show|pause|resume|drop|budget", zh: "切换目标模式，自主推进既定目标", tag: "模式", examples: ["/goal <目标描述>", "/goal show", "/goal budget"] },
       { name: "guided-goal", aliases: [], args: "[rough objective]", zh: "通过问答帮你设定目标模式", tag: "模式", examples: ["/guided-goal", "/guided-goal <大致目标>"] },
       { name: "loop", aliases: [], args: "[count|duration] [--while|--until '<cmd>'] [prompt]", zh: "循环模式，每轮结束后自动重发提示", tag: "模式", examples: ["/loop <提示词>", "/loop 5 <提示词>", "/loop --until '<命令>' <提示词>"] },
@@ -86,10 +91,12 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
     commands: [
       { name: "model", aliases: ["models"], args: "", zh: "切换本会话的模型", tag: "模型", examples: ["/model", "/models"] },
       { name: "switch", aliases: [], args: "[model]", zh: "模糊切换模型，支持 @角色与 :档位", tag: "模型", examples: ["/switch", "/switch <provider/model>", "/switch @slow:high"] },
-      { name: "fast", aliases: [], args: "[on|ultra|off|status]", zh: "切换极速服务档（OpenAI priority/ultrafast、Anthropic fast、Google priority）", tag: "模型", examples: ["/fast", "/fast status", "/fast ultra"] },
-      { name: "slow", aliases: [], args: "[on|off|status]", zh: "切换慢速档：OpenAI/Google 走 flex 档，Anthropic 限额后低优先级续跑", tag: "模型", examples: ["/slow", "/slow status"] },
+      { name: "fast", aliases: [], args: "[on|off|ultra]", zh: "切换极速服务档（priority 档）；ultra 为旧写法，等同开启 Ultrafast", tag: "模型", examples: ["/fast", "/fast on", "/fast ultra"] },
+      { name: "ultrafast", aliases: [], args: "[on|off]", zh: "开关 Ultrafast 服务档（仅部分 OpenAI 系列模型支持）", tag: "模型", examples: ["/ultrafast", "/ultrafast on"], since: "19.7.0" },
+      { name: "slow", aliases: [], args: "[on|off]", zh: "切换慢速档：OpenAI/Google 走 flex 档，Anthropic 限额后低优先级续跑", tag: "模型", examples: ["/slow", "/slow on"] },
       { name: "effort", aliases: [], args: "[level]", zh: "设置推理强度档位", tag: "模型", examples: ["/effort", "/effort high"] },
-      { name: "modelpreset", aliases: [], args: "[list|save|switch|delete] [name]", zh: "保存与切换模型预设（角色模型 + 推理强度）", tag: "模型", examples: ["/modelpreset list", "/modelpreset save <预设名>", "/modelpreset switch <预设名>"] },
+      { name: "sampling", aliases: [], args: "[temperature|top_p|top_k] [value|default]", zh: "查看或设置本会话采样参数（temperature/top_p/top_k），受服务商支持限制", tag: "模型", examples: ["/sampling", "/sampling temperature 0.7", "/sampling top_p default"], since: "19.7.0" },
+      { name: "modelpreset", aliases: [], args: "[list|save|switch|clear|delete] [name]", zh: "保存与切换模型预设（角色模型 + 推理强度）", tag: "模型", examples: ["/modelpreset list", "/modelpreset save <预设名>", "/modelpreset switch <预设名>"] },
       { name: "prewalk", aliases: [], args: "[into] | restart [from] [into] | off", zh: "预约、重启或取消一次性的模型交接（可指定交接到哪个模型）", tag: "模型", examples: ["/prewalk", "/prewalk <provider/model>", "/prewalk off"] },
       { name: "extended-context", aliases: [], args: "[on|off|status]", zh: "开关扩展上下文窗口", tag: "模型", examples: ["/extended-context", "/extended-context status"] },
     ],
@@ -106,7 +113,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "jobs", aliases: [], args: "[full|kill <id>|kill all]", zh: "查看后台异步任务状态", tag: "任务", examples: ["/jobs", "/jobs full", "/jobs kill <任务 id>"] },
       { name: "agents", aliases: [], args: "", zh: "打开 agent 中心，管理模型与交接", tag: "Agent", examples: ["/agents"] },
       { name: "hub", aliases: ["subagents"], args: "", zh: "打开实时 agent 总览", tag: "Agent", examples: ["/hub", "/subagents"] },
-      { name: "computer", aliases: [], args: "[on|off|status]", zh: "开关桌面操控执行环境", tag: "Agent", examples: ["/computer", "/computer status"] },
+      { name: "computer", aliases: [], args: "[on|off]", zh: "开关桌面操控执行环境", tag: "Agent", examples: ["/computer", "/computer on"] },
       { name: "pause", aliases: [], args: "", zh: "冻结全部 agent 直到恢复", tag: "任务", examples: ["/pause"] },
       { name: "forget-approvals", aliases: [], args: "", zh: "清除 Ask and remember 记住的文件/目录审批，下次读写重新询问", tag: "任务", examples: ["/forget-approvals"] },
       { name: "retry", aliases: [], args: "", zh: "重试上一次失败的回合", tag: "任务", examples: ["/retry"] },
@@ -138,7 +145,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "marketplace", aliases: [], args: "<add|remove|update|list|discover|install|uninstall|installed|upgrade|help>", zh: "管理插件市场：添加、安装、升级", tag: "扩展", examples: ["/marketplace list", "/marketplace add <市场地址>", "/marketplace install <插件名>"] },
       { name: "plugins", aliases: ["plugin"], args: "[list|enable|disable]", zh: "查看管理已装插件", tag: "扩展", examples: ["/plugins", "/plugins list", "/plugin list"] },
       { name: "reload-plugins", aliases: [], args: "", zh: "重载全部插件（技能、命令、钩子、工具、agent、MCP）", tag: "扩展", examples: ["/reload-plugins"] },
-      { name: "skills", aliases: [], args: "[search|install|installed|update]", zh: "搜索、安装、更新注册表中的技能", tag: "扩展", examples: ["/skills search <关键词>", "/skills installed"] },
+      { name: "skills", aliases: [], args: "[search|install|installed|update|learned|forget]", zh: "搜索、安装、更新注册表技能，查看或遗忘已学习的技能", tag: "扩展", examples: ["/skills search <关键词>", "/skills installed"] },
       { name: "mcp", aliases: [], args: "<add|list|remove|test|reauth|unauth|enable|disable|reconnect|reload|resources|prompts|notifications|help>", zh: "管理 MCP 服务：增删、测试、重连", tag: "扩展", examples: ["/mcp list", "/mcp test <服务名>", "/mcp add <服务名>"] },
       { name: "skillful", aliases: [], args: "[on|off|status]", zh: "开关系统提示中的技能列表", tag: "扩展", examples: ["/skillful", "/skillful status"] },
       { name: "extensions", aliases: ["status"], args: "", zh: "打开扩展控制中心", tag: "扩展", examples: ["/extensions", "/status"] },
@@ -153,6 +160,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "login", aliases: [], args: "[provider|redirect URL]", zh: "登录 OAuth 服务商", tag: "配置", examples: ["/login", "/login <provider>"] },
       { name: "logout", aliases: [], args: "[provider]", zh: "登出 OAuth 账号", tag: "配置", examples: ["/logout", "/logout <provider>"] },
       { name: "browser", aliases: [], args: "[headless|visible]", zh: "切换浏览器 eval 预设的有界面/无界面模式", tag: "配置", examples: ["/browser", "/browser visible"] },
+      { name: "secrets", aliases: [], args: "[list | add [name] | rm <name> | rm #<n>]", zh: "管理已保存的密钥与会话级密钥：查看、隐藏输入添加、删除", tag: "配置", examples: ["/secrets", "/secrets list", "/secrets add <密钥名>"], since: "19.7.0" },
     ],
   },
   {
@@ -163,6 +171,7 @@ export const OMP_COMMANDS: OmpCommandGroup[] = [
       { name: "security", aliases: [], args: "<plan|scan|status|cancel|scans|show|import|export|validate|compare|disposition>", zh: "安全扫描：规划、执行、查看、处置", tag: "诊断", examples: ["/security plan", "/security scan", "/security status"] },
       { name: "trace", aliases: [], args: "", zh: "在统计面板打开会话链路", tag: "诊断", examples: ["/trace"] },
       { name: "stats", aliases: [], args: "[--port <port>] [--host <host>]", zh: "启动本地统计面板", tag: "诊断", examples: ["/stats", "/stats --port 7777"] },
+      { name: "perf", aliases: [], args: "[days]", zh: "查看 CPU 采样报告：最耗 CPU 的函数与最严重的卡顿", tag: "诊断", examples: ["/perf", "/perf 3"], since: "19.7.0" },
       { name: "usage", aliases: [], args: "[show|reset [provider/credential-id|provider/active]]", zh: "查看服务商用量与限额", tag: "用量", examples: ["/usage", "/usage show", "/usage reset"] },
       { name: "changelog", aliases: [], args: "[full|last [N]]", zh: "查看更新日志", tag: "维护", examples: ["/changelog", "/changelog last 5"] },
       { name: "memory", aliases: [], args: "<view|stats|diagnose|queue|sync|clear|reset|enqueue|rebuild|mm list|mm show|mm refresh|mm history|mm seed|mm delete|mm reload>", zh: "记忆库维护（子命令是否可用取决于 memory.backend；mnemopi 下 clear 会删除整个记忆库）", tag: "记忆", examples: ["/memory stats", "/memory mm list", "/memory view"] },
@@ -241,6 +250,13 @@ const OMP_INTENT_KEYWORDS: Readonly<Record<string, string[]>> = {
   hotkeys: ["键盘"],
   changelog: ["版本"],
   "forget-approvals": ["批准"],
+  perf: ["性能报告", "CPU"],
+  precise: ["精确模式"],
+  refresh: ["刷新上下文"],
+  sampling: ["采样", "温度"],
+  schedule: ["定时", "延时"],
+  secrets: ["密钥", "密钥管理"],
+  ultrafast: ["极速"],
   review: ["审查", "评审", "PR"],
   green: ["CI", "流水线", "变绿"],
   annotate: ["标注", "注释"],

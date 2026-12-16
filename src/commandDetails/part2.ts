@@ -31,6 +31,12 @@ export const PART_2: Record<string, OmpCommandDetail> = {
     cautions: ["目标模式会自主多轮推进，消耗额度较快；drop 会丢弃当前目标，进度不可恢复"],
     related: ["guided-goal", "pause", "jobs"],
   },
+  precise: {
+    when: "任务要求高、怕模型偷工减料草草收尾时用：开启后 Jev 检测到切角时会让它自动继续补完。",
+    params: [{ token: "[prompt]", zh: "要精确完成的目标；省略则只开关精确模式" }],
+    cautions: ["计划、vibe、目标模式开启时精确模式会被挡下（界面会提示 blocked）；自动续跑会多消耗额度。"],
+    related: ["goal", "plan", "effort"],
+  },
   "guided-goal": {
     when: "想用目标模式但目标还说不清楚时用：模型会通过问答帮你把目标定下来再开工。",
     params: [{ token: "rough objective", zh: "大致的目标方向，细节在问答中补齐" }],
@@ -63,24 +69,43 @@ export const PART_2: Record<string, OmpCommandDetail> = {
     related: ["model", "modelpreset", "effort"],
   },
   fast: {
-    when: "赶时间、愿意为更快响应多花钱时用：切到各家的极速服务档。",
+    when: "赶时间、愿意为更快响应多花钱时用：开启 priority 极速档；不带参数是切换开关，ultra 是旧写法（等同 /ultrafast on）。",
     params: [
       { token: "on", zh: "开启极速档" },
-      { token: "ultra", zh: "开启最高优先档（OpenAI ultrafast）" },
+      { token: "ultra", zh: "旧写法：开启 Ultrafast 档（等同 /ultrafast on）" },
       { token: "off", zh: "关闭，回到普通档" },
-      { token: "status", zh: "查看当前档位" },
     ],
-    cautions: ["极速档按更高费率计费，ultra 档最贵；用完记得 off"],
-    related: ["slow", "effort", "usage"],
+    cautions: ["极速档按更高费率计费，当前模型不支持时命令会报错并提示可用档位；用完记得 off。想看状态用 /session info。"],
+    related: ["ultrafast", "slow", "effort", "usage"],
+  },
+  ultrafast: {
+    when: "想开比 Fast 更高一档的 Ultrafast 时用，仅部分 OpenAI 系列模型支持；不支持时会回落到 Fast 并提示。",
+    params: [
+      { token: "on", zh: "开启 Ultrafast 档" },
+      { token: "off", zh: "关闭 Ultrafast 档" },
+    ],
+    cautions: ["仅部分 OpenAI 系列模型支持，当前模型不支持时开启失败（可能只停留在 Fast）。"],
+    related: ["fast", "slow", "effort"],
+  },
+  sampling: {
+    when: "想查看或临时改本会话采样参数时用：不带参数列出当前 temperature/top_p/top_k，给出参数名与数值即改该项。",
+    params: [
+      { token: "temperature", zh: "温度采样：非负有限数（不带数值只查看该项）" },
+      { token: "top_p", zh: "核采样：0 到 1 之间的数" },
+      { token: "top_k", zh: "top-k 采样：非负整数" },
+      { token: "value|default", zh: "要设置的新数值，或 default 恢复该参数的默认（清除本会话覆盖）" },
+    ],
+    cautions: ["受服务商支持限制：当前模型/服务商不支持某参数时设置不生效或被忽略；参数只改本会话，不写全局配置。"],
+    related: ["effort", "model", "session"],
   },
   slow: {
-    when: "不赶时间、想省钱时用：OpenAI/Google 走 flex 便宜档，Anthropic 限额后低优先级续跑。",
+    when: "不赶时间、想省钱时用：OpenAI/Google 走 flex 便宜档，Anthropic 限额后低优先级续跑；不带参数是切换开关。",
     params: [
       { token: "on", zh: "开启慢速档" },
       { token: "off", zh: "关闭，回到普通档" },
-      { token: "status", zh: "查看当前档位" },
     ],
-    related: ["fast", "effort", "usage"],
+    cautions: ["当前模型没有 slow 模式时会报错；想看状态用 /session info。"],
+    related: ["fast", "ultrafast", "effort", "usage"],
   },
   effort: {
     when: "觉得模型想得太浅或太深时用：调本会话的推理强度档位，难题调高、简单活调低。",
@@ -93,6 +118,7 @@ export const PART_2: Record<string, OmpCommandDetail> = {
     params: [
       { token: "save", zh: "把当前组合存为预设" },
       { token: "switch", zh: "切换到指定预设" },
+      { token: "clear", zh: "退出当前预设、回到配置里的角色模型" },
       { token: "delete", zh: "删除指定预设" },
       { token: "list", zh: "列出全部预设" },
       { token: "name", zh: "预设名" },
@@ -201,9 +227,8 @@ export const PART_2: Record<string, OmpCommandDetail> = {
     params: [
       { token: "on", zh: "开启桌面操控" },
       { token: "off", zh: "关闭桌面操控" },
-      { token: "status", zh: "查看当前开关状态" },
     ],
-    cautions: ["模型会实际操控你的桌面，可能误点误操作；只在可信任务中开启，用完及时 off"],
+    cautions: ["模型会实际操控你的桌面，可能误点误操作；只在可信任务中开启，用完及时 off；想看状态用 /session info"],
     related: ["tools", "pause"],
   },
   pause: {

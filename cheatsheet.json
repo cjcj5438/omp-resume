@@ -1,0 +1,4306 @@
+{
+  "schema": 1,
+  "ompVersion": "19.7.0",
+  "generatedAt": "2026-12-16T07:56:55.893Z",
+  "slashGroups": [
+    {
+      "group": "会话",
+      "commands": [
+        {
+          "name": "new",
+          "aliases": [],
+          "args": "",
+          "zh": "开始一个新会话",
+          "tag": "会话",
+          "examples": [
+            "/new"
+          ]
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "args": "",
+          "zh": "删除当前会话并开始新会话",
+          "tag": "会话",
+          "examples": [
+            "/delete"
+          ]
+        },
+        {
+          "name": "resume",
+          "aliases": [],
+          "args": "[session id|@claude|@codex|@agy]",
+          "zh": "恢复另一个会话，可按编号选择",
+          "tag": "核心",
+          "examples": [
+            "/resume",
+            "/resume 01a0285c",
+            "/resume @agy"
+          ]
+        },
+        {
+          "name": "pin",
+          "aliases": [],
+          "args": "[session id]",
+          "zh": "把会话置顶到恢复列表顶部（再执行一次取消置顶）",
+          "tag": "会话",
+          "examples": [
+            "/pin",
+            "/pin 01a0285c"
+          ]
+        },
+        {
+          "name": "unpin",
+          "aliases": [],
+          "args": "[session id]",
+          "zh": "把会话从恢复列表顶部取消置顶",
+          "tag": "会话",
+          "examples": [
+            "/unpin",
+            "/unpin 01a0285c"
+          ]
+        },
+        {
+          "name": "rename",
+          "aliases": [],
+          "args": "[title]",
+          "zh": "重命名当前会话，缺省自动生成",
+          "tag": "会话",
+          "examples": [
+            "/rename",
+            "/rename <新标题>"
+          ]
+        },
+        {
+          "name": "move",
+          "aliases": [
+            "cd"
+          ],
+          "args": "[<path>]",
+          "zh": "把当前会话搬到另一目录（别名 /cd）",
+          "tag": "会话",
+          "examples": [
+            "/move",
+            "/move <目标目录>",
+            "/cd <目标目录>"
+          ]
+        },
+        {
+          "name": "branch",
+          "aliases": [
+            "rewind"
+          ],
+          "args": "",
+          "zh": "回退到某条消息，原路径保留为分支",
+          "tag": "会话",
+          "examples": [
+            "/branch",
+            "/rewind"
+          ]
+        },
+        {
+          "name": "fork",
+          "aliases": [],
+          "args": "[pane|window|tab]",
+          "zh": "分叉当前会话，在新终端面板或窗口打开",
+          "tag": "会话",
+          "examples": [
+            "/fork",
+            "/fork window",
+            "/fork tab"
+          ]
+        },
+        {
+          "name": "tree",
+          "aliases": [],
+          "args": "",
+          "zh": "浏览会话树并切换分支",
+          "tag": "会话",
+          "examples": [
+            "/tree"
+          ]
+        },
+        {
+          "name": "session",
+          "aliases": [],
+          "args": "[info|delete|pin [account]|unpin]",
+          "zh": "会话管理：查看信息、删除、给本会话绑定或取消绑定 OAuth 账号",
+          "tag": "会话",
+          "examples": [
+            "/session",
+            "/session info",
+            "/session pin"
+          ]
+        },
+        {
+          "name": "queue",
+          "aliases": [],
+          "args": "<message>",
+          "zh": "把消息排到 agent 本轮结束后发送",
+          "tag": "会话",
+          "examples": [
+            "/queue <要排到本轮结束后的消息>"
+          ]
+        },
+        {
+          "name": "schedule",
+          "aliases": [],
+          "args": "<2h30m|14:05|reset> <prompt> | list | cancel <id|all>",
+          "zh": "延时/定时发 prompt：时长后、指定时刻或限额重置时发出",
+          "tag": "会话",
+          "examples": [
+            "/schedule list",
+            "/schedule reset <限额重置后要发的提示>",
+            "/schedule 2h30m <延时后要发的提示>"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "btw",
+          "aliases": [],
+          "args": "[question]",
+          "zh": "提一个旁支问题，或浏览本会话的旁问历史",
+          "tag": "会话",
+          "examples": [
+            "/btw",
+            "/btw <旁支问题>"
+          ]
+        },
+        {
+          "name": "copy",
+          "aliases": [],
+          "args": "",
+          "zh": "从对话中挑选文本或代码复制",
+          "tag": "会话",
+          "examples": [
+            "/copy"
+          ]
+        },
+        {
+          "name": "open",
+          "aliases": [],
+          "args": "",
+          "zh": "在浏览器打开对话中最近的链接（多条时先用 /copy 挑选）",
+          "tag": "会话",
+          "examples": [
+            "/open"
+          ]
+        },
+        {
+          "name": "export",
+          "aliases": [],
+          "args": "[--themes] [path]",
+          "zh": "导出会话为 HTML 文件",
+          "tag": "会话",
+          "examples": [
+            "/export",
+            "/export <输出路径>",
+            "/export --themes"
+          ]
+        },
+        {
+          "name": "dump",
+          "aliases": [],
+          "args": "[all|anon]",
+          "zh": "复制会话记录到剪贴板，并写出 LLM 请求 JSON（all/anon 打包含子 agent 的 zip）",
+          "tag": "会话",
+          "examples": [
+            "/dump",
+            "/dump all",
+            "/dump anon"
+          ]
+        },
+        {
+          "name": "local",
+          "aliases": [],
+          "args": "[name]",
+          "zh": "在编辑器中打开本会话的 local:// 文件，不带名称时先列出供挑选",
+          "tag": "会话",
+          "examples": [
+            "/local",
+            "/local <文件名>"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "上下文",
+      "commands": [
+        {
+          "name": "clear",
+          "aliases": [],
+          "args": "",
+          "zh": "就地清空上下文，会话保留",
+          "tag": "上下文",
+          "examples": [
+            "/clear"
+          ]
+        },
+        {
+          "name": "fresh",
+          "aliases": [],
+          "args": "",
+          "zh": "重置模型连接状态，不改动本地记录",
+          "tag": "上下文",
+          "examples": [
+            "/fresh"
+          ]
+        },
+        {
+          "name": "compact",
+          "aliases": [],
+          "args": "[soft|remote|snapcompact|handoff] [focus]",
+          "zh": "手动压缩会话上下文",
+          "tag": "上下文",
+          "examples": [
+            "/compact",
+            "/compact remote 保留接口签名",
+            "/compact handoff 保留交接要点"
+          ]
+        },
+        {
+          "name": "refresh",
+          "aliases": [],
+          "args": "",
+          "zh": "立即应用挂起的上下文变更（工具/MCP/技能/设置），代价是断一次 prompt cache",
+          "tag": "上下文",
+          "examples": [
+            "/refresh"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "shake",
+          "aliases": [],
+          "args": "[elide|images|thinking]",
+          "zh": "丢弃工具结果等臃肿内容",
+          "tag": "上下文",
+          "examples": [
+            "/shake",
+            "/shake images",
+            "/shake thinking"
+          ]
+        },
+        {
+          "name": "handoff",
+          "aliases": [],
+          "args": "[focus instructions]",
+          "zh": "在后台生成交接摘要并原地压缩（同 /compact handoff）",
+          "tag": "上下文",
+          "examples": [
+            "/handoff",
+            "/handoff 保留失败排查过程"
+          ]
+        },
+        {
+          "name": "context",
+          "aliases": [],
+          "args": "",
+          "zh": "查看上下文占用明细",
+          "tag": "上下文",
+          "examples": [
+            "/context"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "模式",
+      "commands": [
+        {
+          "name": "plan",
+          "aliases": [],
+          "args": "[prompt]",
+          "zh": "切换计划模式，先规划再执行",
+          "tag": "模式",
+          "examples": [
+            "/plan",
+            "/plan <要规划的需求>"
+          ]
+        },
+        {
+          "name": "plan-review",
+          "aliases": [],
+          "args": "",
+          "zh": "重新打开最新计划评审（仅计划模式）",
+          "tag": "模式",
+          "examples": [
+            "/plan-review"
+          ]
+        },
+        {
+          "name": "vibe",
+          "aliases": [],
+          "args": "[prompt]",
+          "zh": "切换 vibe 模式：由主会话指挥常驻的 fast/good 工作会话（自身仅只读工具）",
+          "tag": "模式",
+          "examples": [
+            "/vibe",
+            "/vibe <交给并行会话的目标>"
+          ]
+        },
+        {
+          "name": "precise",
+          "aliases": [],
+          "args": "[prompt]",
+          "zh": "开关精确模式：Jev 检测到偷工减料时自动续跑",
+          "tag": "模式",
+          "examples": [
+            "/precise",
+            "/precise <要精确完成的目标>"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "goal",
+          "aliases": [],
+          "args": "[objective] | set|show|pause|resume|drop|budget",
+          "zh": "切换目标模式，自主推进既定目标",
+          "tag": "模式",
+          "examples": [
+            "/goal <目标描述>",
+            "/goal show",
+            "/goal budget"
+          ]
+        },
+        {
+          "name": "guided-goal",
+          "aliases": [],
+          "args": "[rough objective]",
+          "zh": "通过问答帮你设定目标模式",
+          "tag": "模式",
+          "examples": [
+            "/guided-goal",
+            "/guided-goal <大致目标>"
+          ]
+        },
+        {
+          "name": "loop",
+          "aliases": [],
+          "args": "[count|duration] [--while|--until '<cmd>'] [prompt]",
+          "zh": "循环模式，每轮结束后自动重发提示",
+          "tag": "模式",
+          "examples": [
+            "/loop <提示词>",
+            "/loop 5 <提示词>",
+            "/loop --until '<命令>' <提示词>"
+          ]
+        },
+        {
+          "name": "live",
+          "aliases": [],
+          "args": "",
+          "zh": "进入基于 Codex 的实时语音模式",
+          "tag": "模式",
+          "examples": [
+            "/live"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "模型与推理",
+      "commands": [
+        {
+          "name": "model",
+          "aliases": [
+            "models"
+          ],
+          "args": "",
+          "zh": "切换本会话的模型",
+          "tag": "模型",
+          "examples": [
+            "/model",
+            "/models"
+          ]
+        },
+        {
+          "name": "switch",
+          "aliases": [],
+          "args": "[model]",
+          "zh": "模糊切换模型，支持 @角色与 :档位",
+          "tag": "模型",
+          "examples": [
+            "/switch",
+            "/switch <provider/model>",
+            "/switch @slow:high"
+          ]
+        },
+        {
+          "name": "fast",
+          "aliases": [],
+          "args": "[on|off|ultra]",
+          "zh": "切换极速服务档（priority 档）；ultra 为旧写法，等同开启 Ultrafast",
+          "tag": "模型",
+          "examples": [
+            "/fast",
+            "/fast on",
+            "/fast ultra"
+          ]
+        },
+        {
+          "name": "ultrafast",
+          "aliases": [],
+          "args": "[on|off]",
+          "zh": "开关 Ultrafast 服务档（仅部分 OpenAI 系列模型支持）",
+          "tag": "模型",
+          "examples": [
+            "/ultrafast",
+            "/ultrafast on"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "slow",
+          "aliases": [],
+          "args": "[on|off]",
+          "zh": "切换慢速档：OpenAI/Google 走 flex 档，Anthropic 限额后低优先级续跑",
+          "tag": "模型",
+          "examples": [
+            "/slow",
+            "/slow on"
+          ]
+        },
+        {
+          "name": "effort",
+          "aliases": [],
+          "args": "[level]",
+          "zh": "设置推理强度档位",
+          "tag": "模型",
+          "examples": [
+            "/effort",
+            "/effort high"
+          ]
+        },
+        {
+          "name": "sampling",
+          "aliases": [],
+          "args": "[temperature|top_p|top_k] [value|default]",
+          "zh": "查看或设置本会话采样参数（temperature/top_p/top_k），受服务商支持限制",
+          "tag": "模型",
+          "examples": [
+            "/sampling",
+            "/sampling temperature 0.7",
+            "/sampling top_p default"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "modelpreset",
+          "aliases": [],
+          "args": "[list|save|switch|clear|delete] [name]",
+          "zh": "保存与切换模型预设（角色模型 + 推理强度）",
+          "tag": "模型",
+          "examples": [
+            "/modelpreset list",
+            "/modelpreset save <预设名>",
+            "/modelpreset switch <预设名>"
+          ]
+        },
+        {
+          "name": "prewalk",
+          "aliases": [],
+          "args": "[into] | restart [from] [into] | off",
+          "zh": "预约、重启或取消一次性的模型交接（可指定交接到哪个模型）",
+          "tag": "模型",
+          "examples": [
+            "/prewalk",
+            "/prewalk <provider/model>",
+            "/prewalk off"
+          ]
+        },
+        {
+          "name": "extended-context",
+          "aliases": [],
+          "args": "[on|off|status]",
+          "zh": "开关扩展上下文窗口",
+          "tag": "模型",
+          "examples": [
+            "/extended-context",
+            "/extended-context status"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "智能体与任务",
+      "commands": [
+        {
+          "name": "tan",
+          "aliases": [],
+          "args": "<work>",
+          "zh": "后台起 agent 处理旁支任务",
+          "tag": "任务",
+          "examples": [
+            "/tan <旁支任务描述>"
+          ]
+        },
+        {
+          "name": "omfg",
+          "aliases": [],
+          "args": "<complaint>",
+          "zh": "把一次抱怨沉淀为 TTSR 规则，防止重犯",
+          "tag": "任务",
+          "examples": [
+            "/omfg <不想再犯的那次抱怨>"
+          ]
+        },
+        {
+          "name": "force",
+          "aliases": [
+            "force:"
+          ],
+          "args": "<tool-name> [prompt]",
+          "zh": "强制下一轮使用指定工具",
+          "tag": "任务",
+          "examples": [
+            "/force <tool-name> <给下一轮的提示>",
+            "/force: <tool-name> <给下一轮的提示>"
+          ]
+        },
+        {
+          "name": "ratchet",
+          "aliases": [],
+          "args": "[flow and goal]",
+          "zh": "为流程建评测并自动爬坡优化",
+          "tag": "任务",
+          "examples": [
+            "/ratchet",
+            "/ratchet <流程与目标>"
+          ]
+        },
+        {
+          "name": "advisor",
+          "aliases": [],
+          "args": "[on|off|status|dump [raw]|configure]",
+          "zh": "开关评审官，每轮给出复核意见",
+          "tag": "任务",
+          "examples": [
+            "/advisor",
+            "/advisor status",
+            "/advisor configure"
+          ]
+        },
+        {
+          "name": "todo",
+          "aliases": [],
+          "args": "<edit|copy|expand|collapse|export|import|append|start|done|drop|rm>",
+          "zh": "查看或修改待办：增删、标记完成、导入导出",
+          "tag": "任务",
+          "examples": [
+            "/todo",
+            "/todo append <待办内容>",
+            "/todo done <待办内容>"
+          ]
+        },
+        {
+          "name": "jobs",
+          "aliases": [],
+          "args": "[full|kill <id>|kill all]",
+          "zh": "查看后台异步任务状态",
+          "tag": "任务",
+          "examples": [
+            "/jobs",
+            "/jobs full",
+            "/jobs kill <任务 id>"
+          ]
+        },
+        {
+          "name": "agents",
+          "aliases": [],
+          "args": "",
+          "zh": "打开 agent 中心，管理模型与交接",
+          "tag": "Agent",
+          "examples": [
+            "/agents"
+          ]
+        },
+        {
+          "name": "hub",
+          "aliases": [
+            "subagents"
+          ],
+          "args": "",
+          "zh": "打开实时 agent 总览",
+          "tag": "Agent",
+          "examples": [
+            "/hub",
+            "/subagents"
+          ]
+        },
+        {
+          "name": "computer",
+          "aliases": [],
+          "args": "[on|off]",
+          "zh": "开关桌面操控执行环境",
+          "tag": "Agent",
+          "examples": [
+            "/computer",
+            "/computer on"
+          ]
+        },
+        {
+          "name": "pause",
+          "aliases": [],
+          "args": "",
+          "zh": "冻结全部 agent 直到恢复",
+          "tag": "任务",
+          "examples": [
+            "/pause"
+          ]
+        },
+        {
+          "name": "forget-approvals",
+          "aliases": [],
+          "args": "",
+          "zh": "清除 Ask and remember 记住的文件/目录审批，下次读写重新询问",
+          "tag": "任务",
+          "examples": [
+            "/forget-approvals"
+          ]
+        },
+        {
+          "name": "retry",
+          "aliases": [],
+          "args": "",
+          "zh": "重试上一次失败的回合",
+          "tag": "任务",
+          "examples": [
+            "/retry"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "工作区",
+      "commands": [
+        {
+          "name": "wt",
+          "aliases": [
+            "worktree"
+          ],
+          "args": "[<branch>]",
+          "zh": "把会话搬进新 worktree，改动一并带走",
+          "tag": "项目",
+          "examples": [
+            "/wt",
+            "/wt <分支名>",
+            "/worktree <分支名>"
+          ]
+        },
+        {
+          "name": "add-dir",
+          "aliases": [],
+          "args": "<path>",
+          "zh": "给会话添加工作目录",
+          "tag": "项目",
+          "examples": [
+            "/add-dir <目录路径>"
+          ]
+        },
+        {
+          "name": "remove-dir",
+          "aliases": [],
+          "args": "<path>",
+          "zh": "从会话移除工作目录",
+          "tag": "项目",
+          "examples": [
+            "/remove-dir <目录路径>"
+          ]
+        },
+        {
+          "name": "dirs",
+          "aliases": [],
+          "args": "",
+          "zh": "列出会话的工作目录",
+          "tag": "项目",
+          "examples": [
+            "/dirs"
+          ]
+        },
+        {
+          "name": "git",
+          "aliases": [],
+          "args": "[revision]",
+          "zh": "打开可视化 git 界面",
+          "tag": "项目",
+          "examples": [
+            "/git",
+            "/git <revision>"
+          ]
+        },
+        {
+          "name": "commit",
+          "aliases": [],
+          "args": "[instructions]",
+          "zh": "只提交当前 agent 及其子 agent 的改动",
+          "tag": "项目",
+          "examples": [
+            "/commit",
+            "/commit 只提交当前修复"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "协作分享",
+      "commands": [
+        {
+          "name": "share",
+          "aliases": [],
+          "args": "",
+          "zh": "生成加密链接分享会话",
+          "tag": "协作",
+          "examples": [
+            "/share"
+          ]
+        },
+        {
+          "name": "collab",
+          "aliases": [],
+          "args": "[start|view|list|stop|status] [relayUrl]",
+          "zh": "通过中继实时共享：开始、查看、停止",
+          "tag": "协作",
+          "examples": [
+            "/collab",
+            "/collab start",
+            "/collab status"
+          ]
+        },
+        {
+          "name": "join",
+          "aliases": [],
+          "args": "<link>",
+          "zh": "加入共享的协作会话",
+          "tag": "协作",
+          "examples": [
+            "/join <协作链接>"
+          ]
+        },
+        {
+          "name": "leave",
+          "aliases": [],
+          "args": "",
+          "zh": "离开协作会话",
+          "tag": "协作",
+          "examples": [
+            "/leave"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "插件·技能·MCP",
+      "commands": [
+        {
+          "name": "marketplace",
+          "aliases": [],
+          "args": "<add|remove|update|list|discover|install|uninstall|installed|upgrade|help>",
+          "zh": "管理插件市场：添加、安装、升级",
+          "tag": "扩展",
+          "examples": [
+            "/marketplace list",
+            "/marketplace add <市场地址>",
+            "/marketplace install <插件名>"
+          ]
+        },
+        {
+          "name": "plugins",
+          "aliases": [
+            "plugin"
+          ],
+          "args": "[list|enable|disable]",
+          "zh": "查看管理已装插件",
+          "tag": "扩展",
+          "examples": [
+            "/plugins",
+            "/plugins list",
+            "/plugin list"
+          ]
+        },
+        {
+          "name": "reload-plugins",
+          "aliases": [],
+          "args": "",
+          "zh": "重载全部插件（技能、命令、钩子、工具、agent、MCP）",
+          "tag": "扩展",
+          "examples": [
+            "/reload-plugins"
+          ]
+        },
+        {
+          "name": "skills",
+          "aliases": [],
+          "args": "[search|install|installed|update|learned|forget]",
+          "zh": "搜索、安装、更新注册表技能，查看或遗忘已学习的技能",
+          "tag": "扩展",
+          "examples": [
+            "/skills search <关键词>",
+            "/skills installed"
+          ]
+        },
+        {
+          "name": "mcp",
+          "aliases": [],
+          "args": "<add|list|remove|test|reauth|unauth|enable|disable|reconnect|reload|resources|prompts|notifications|help>",
+          "zh": "管理 MCP 服务：增删、测试、重连",
+          "tag": "扩展",
+          "examples": [
+            "/mcp list",
+            "/mcp test <服务名>",
+            "/mcp add <服务名>"
+          ]
+        },
+        {
+          "name": "skillful",
+          "aliases": [],
+          "args": "[on|off|status]",
+          "zh": "开关系统提示中的技能列表",
+          "tag": "扩展",
+          "examples": [
+            "/skillful",
+            "/skillful status"
+          ]
+        },
+        {
+          "name": "extensions",
+          "aliases": [
+            "status"
+          ],
+          "args": "",
+          "zh": "打开扩展控制中心",
+          "tag": "扩展",
+          "examples": [
+            "/extensions",
+            "/status"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "配置与登录",
+      "commands": [
+        {
+          "name": "ssh",
+          "aliases": [],
+          "args": "<add|list|remove|help>",
+          "zh": "管理 SSH 主机增删与列表",
+          "tag": "配置",
+          "examples": [
+            "/ssh list",
+            "/ssh add <主机名>"
+          ]
+        },
+        {
+          "name": "settings",
+          "aliases": [],
+          "args": "",
+          "zh": "打开设置菜单",
+          "tag": "配置",
+          "examples": [
+            "/settings"
+          ]
+        },
+        {
+          "name": "setup",
+          "aliases": [
+            "providers"
+          ],
+          "args": "[providers]",
+          "zh": "打开服务商配置（登录与联网搜索）",
+          "tag": "配置",
+          "examples": [
+            "/setup",
+            "/setup providers",
+            "/providers"
+          ]
+        },
+        {
+          "name": "login",
+          "aliases": [],
+          "args": "[provider|redirect URL]",
+          "zh": "登录 OAuth 服务商",
+          "tag": "配置",
+          "examples": [
+            "/login",
+            "/login <provider>"
+          ]
+        },
+        {
+          "name": "logout",
+          "aliases": [],
+          "args": "[provider]",
+          "zh": "登出 OAuth 账号",
+          "tag": "配置",
+          "examples": [
+            "/logout",
+            "/logout <provider>"
+          ]
+        },
+        {
+          "name": "browser",
+          "aliases": [],
+          "args": "[headless|visible]",
+          "zh": "切换浏览器 eval 预设的有界面/无界面模式",
+          "tag": "配置",
+          "examples": [
+            "/browser",
+            "/browser visible"
+          ]
+        },
+        {
+          "name": "secrets",
+          "aliases": [],
+          "args": "[list | add [name] | rm <name> | rm #<n>]",
+          "zh": "管理已保存的密钥与会话级密钥：查看、隐藏输入添加、删除",
+          "tag": "配置",
+          "examples": [
+            "/secrets",
+            "/secrets list",
+            "/secrets add <密钥名>"
+          ],
+          "since": "19.7.0"
+        }
+      ]
+    },
+    {
+      "group": "诊断与统计",
+      "commands": [
+        {
+          "name": "cleanse",
+          "aliases": [],
+          "args": "[request] [--all] [--tests] [-n <agents>] [-m <model>]",
+          "zh": "并行检测修复项目诊断问题",
+          "tag": "诊断",
+          "examples": [
+            "/cleanse",
+            "/cleanse ts errors",
+            "/cleanse --all"
+          ]
+        },
+        {
+          "name": "debug",
+          "aliases": [],
+          "args": "",
+          "zh": "打开调试工具选择器",
+          "tag": "诊断",
+          "examples": [
+            "/debug"
+          ]
+        },
+        {
+          "name": "security",
+          "aliases": [],
+          "args": "<plan|scan|status|cancel|scans|show|import|export|validate|compare|disposition>",
+          "zh": "安全扫描：规划、执行、查看、处置",
+          "tag": "诊断",
+          "examples": [
+            "/security plan",
+            "/security scan",
+            "/security status"
+          ]
+        },
+        {
+          "name": "trace",
+          "aliases": [],
+          "args": "",
+          "zh": "在统计面板打开会话链路",
+          "tag": "诊断",
+          "examples": [
+            "/trace"
+          ]
+        },
+        {
+          "name": "stats",
+          "aliases": [],
+          "args": "[--port <port>] [--host <host>]",
+          "zh": "启动本地统计面板",
+          "tag": "诊断",
+          "examples": [
+            "/stats",
+            "/stats --port 7777"
+          ]
+        },
+        {
+          "name": "perf",
+          "aliases": [],
+          "args": "[days]",
+          "zh": "查看 CPU 采样报告：最耗 CPU 的函数与最严重的卡顿",
+          "tag": "诊断",
+          "examples": [
+            "/perf",
+            "/perf 3"
+          ],
+          "since": "19.7.0"
+        },
+        {
+          "name": "usage",
+          "aliases": [],
+          "args": "[show|reset [provider/credential-id|provider/active]]",
+          "zh": "查看服务商用量与限额",
+          "tag": "用量",
+          "examples": [
+            "/usage",
+            "/usage show",
+            "/usage reset"
+          ]
+        },
+        {
+          "name": "changelog",
+          "aliases": [],
+          "args": "[full|last [N]]",
+          "zh": "查看更新日志",
+          "tag": "维护",
+          "examples": [
+            "/changelog",
+            "/changelog last 5"
+          ]
+        },
+        {
+          "name": "memory",
+          "aliases": [],
+          "args": "<view|stats|diagnose|queue|sync|clear|reset|enqueue|rebuild|mm list|mm show|mm refresh|mm history|mm seed|mm delete|mm reload>",
+          "zh": "记忆库维护（子命令是否可用取决于 memory.backend；mnemopi 下 clear 会删除整个记忆库）",
+          "tag": "记忆",
+          "examples": [
+            "/memory stats",
+            "/memory mm list",
+            "/memory view"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "扩展命令",
+      "commands": [
+        {
+          "name": "review",
+          "aliases": [],
+          "args": "[pr url|number]",
+          "zh": "启动交互式代码审查（GitHub PR / GitLab MR，省略则在当前仓库里挑改动）",
+          "tag": "协作",
+          "examples": [
+            "/review",
+            "/review 123",
+            "/review <PR 链接>"
+          ]
+        },
+        {
+          "name": "green",
+          "aliases": [],
+          "args": "",
+          "zh": "生成让 CI 反复重跑直到分支变绿的提示",
+          "tag": "维护",
+          "examples": [
+            "/green"
+          ]
+        },
+        {
+          "name": "annotate",
+          "aliases": [],
+          "args": "[latest|message|changes|pr|file <path>]",
+          "zh": "标注最近回复、会话里的消息或代码块、本地改动/PR，或按路径标注文件",
+          "tag": "协作",
+          "examples": [
+            "/annotate latest",
+            "/annotate changes",
+            "/annotate file <文件路径>"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "应用",
+      "commands": [
+        {
+          "name": "restart",
+          "aliases": [],
+          "args": "",
+          "zh": "以相同参数重启，恢复会话和仍在运行的子 agent",
+          "tag": "应用",
+          "examples": [
+            "/restart"
+          ]
+        },
+        {
+          "name": "exit",
+          "aliases": [],
+          "args": "",
+          "zh": "退出应用",
+          "tag": "应用",
+          "examples": [
+            "/exit"
+          ]
+        },
+        {
+          "name": "quit",
+          "aliases": [
+            "q"
+          ],
+          "args": "",
+          "zh": "退出应用",
+          "tag": "应用",
+          "examples": [
+            "/quit",
+            "/q"
+          ]
+        },
+        {
+          "name": "hotkeys",
+          "aliases": [],
+          "args": "",
+          "zh": "查看全部快捷键",
+          "tag": "应用",
+          "examples": [
+            "/hotkeys"
+          ]
+        },
+        {
+          "name": "tools",
+          "aliases": [],
+          "args": "",
+          "zh": "查看 agent 可见工具",
+          "tag": "应用",
+          "examples": [
+            "/tools"
+          ]
+        },
+        {
+          "name": "record",
+          "aliases": [],
+          "args": "",
+          "zh": "开始或停止录制屏幕回放",
+          "tag": "应用",
+          "examples": [
+            "/record"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": {
+    "new": {
+      "when": "当前话题已经结束、想另起一题时用；旧会话会自动保存，随时可以回来。",
+      "related": [
+        "resume",
+        "clear",
+        "fork"
+      ]
+    },
+    "delete": {
+      "when": "当前会话已经没有保留价值、想直接丢掉并开一个新会话时用。",
+      "cautions": [
+        "会删掉当前会话，删除后无法恢复。"
+      ],
+      "related": [
+        "new",
+        "clear",
+        "session"
+      ]
+    },
+    "resume": {
+      "when": "想回到之前某个会话继续聊时用；不带参数会列出可恢复的会话供挑选。",
+      "params": [
+        {
+          "token": "session id",
+          "zh": "要恢复的会话编号（用列表里显示的前缀即可）。"
+        },
+        {
+          "token": "@claude",
+          "zh": "恢复一个 Claude Code 导出的会话。"
+        },
+        {
+          "token": "@codex",
+          "zh": "恢复一个 Codex 导出的会话。"
+        },
+        {
+          "token": "@agy",
+          "zh": "恢复一个 Antigravity CLI 导出的会话。"
+        }
+      ],
+      "related": [
+        "unpin",
+        "pin",
+        "new"
+      ]
+    },
+    "schedule": {
+      "when": "想让一条 prompt 晚点再发时用：可以定一段时间后、某个时刻，或等服务商限额重置后自动续跑，不用守着终端。",
+      "params": [
+        {
+          "token": "2h30m",
+          "zh": "时长写法（如 2h30m），到期后发出后面的 prompt。"
+        },
+        {
+          "token": "14:05",
+          "zh": "时刻写法（如 14:05），到点发出后面的 prompt。"
+        },
+        {
+          "token": "reset",
+          "zh": "等限额重置后发出后面的 prompt（reset）。"
+        },
+        {
+          "token": "list",
+          "zh": "列出已定的待发 prompt。"
+        },
+        {
+          "token": "cancel",
+          "zh": "取消一条待发 prompt，后跟 <id|all>。"
+        },
+        {
+          "token": "<id|all>",
+          "zh": "要取消的编号，或 all 表示全部取消。"
+        },
+        {
+          "token": "<prompt>",
+          "zh": "到时要自动发送的提示内容。"
+        }
+      ],
+      "related": [
+        "queue",
+        "usage"
+      ]
+    },
+    "pin": {
+      "when": "有几个常用会话、希望它们一直排在恢复列表顶部时用；对已置顶的会话再执行一次即取消置顶。",
+      "params": [
+        {
+          "token": "session id",
+          "zh": "要置顶/取消置顶的会话编号，缺省为当前会话。"
+        }
+      ],
+      "related": [
+        "unpin",
+        "resume",
+        "session",
+        "rename"
+      ]
+    },
+    "unpin": {
+      "when": "某个会话不需要再排在恢复列表顶部时用；不会删除会话。",
+      "params": [
+        {
+          "token": "session id",
+          "zh": "要取消置顶的会话编号，缺省为当前会话。"
+        }
+      ],
+      "related": [
+        "pin",
+        "resume"
+      ]
+    },
+    "rename": {
+      "when": "自动生成的会话标题看不出内容、想给当前会话起个好认的名字时用。",
+      "params": [
+        {
+          "token": "title",
+          "zh": "新标题；缺省则重新自动生成一个。"
+        }
+      ],
+      "related": [
+        "pin",
+        "session"
+      ]
+    },
+    "move": {
+      "when": "当前会话一开始开错了目录、想把它整体搬到另一个项目目录下继续时用。",
+      "params": [
+        {
+          "token": "<path>",
+          "zh": "目标目录路径。"
+        }
+      ],
+      "related": [
+        "wt",
+        "add-dir",
+        "dirs"
+      ]
+    },
+    "branch": {
+      "when": "对话走偏了、想从中间某条消息换个方向重来，但又不想丢掉后面已有的尝试时用。",
+      "related": [
+        "tree",
+        "fork",
+        "clear"
+      ]
+    },
+    "fork": {
+      "when": "想基于当前会话并行试另一个方案、又不想打断当前进度时用，会在新的终端面板或窗口里打开分叉。",
+      "params": [
+        {
+          "token": "pane",
+          "zh": "在当前终端的新面板里打开分叉。"
+        },
+        {
+          "token": "window",
+          "zh": "在新终端窗口里打开分叉。"
+        },
+        {
+          "token": "tab",
+          "zh": "在当前终端的新标签页里打开分叉。"
+        }
+      ],
+      "related": [
+        "branch",
+        "tree",
+        "new"
+      ]
+    },
+    "tree": {
+      "when": "回退或分叉了好几次、想看清各条分支都走到哪、再切到其中一条继续时用。",
+      "related": [
+        "branch",
+        "fork",
+        "resume"
+      ]
+    },
+    "session": {
+      "when": "想查看当前会话的详细信息、清理它，或给它绑定一个固定的 OAuth 账号时用。",
+      "params": [
+        {
+          "token": "info",
+          "zh": "查看当前会话的信息。"
+        },
+        {
+          "token": "delete",
+          "zh": "删除当前会话。"
+        },
+        {
+          "token": "pin",
+          "zh": "给本会话绑定 OAuth 账号。"
+        },
+        {
+          "token": "unpin",
+          "zh": "取消本会话绑定的 OAuth 账号，恢复自动选择。"
+        },
+        {
+          "token": "account",
+          "zh": "要绑定的账号，缺省时从可用账号里选。"
+        }
+      ],
+      "cautions": [
+        "delete 子命令会删掉当前会话，无法恢复。"
+      ],
+      "related": [
+        "delete",
+        "pin",
+        "login"
+      ]
+    },
+    "queue": {
+      "when": "agent 还在跑上一轮、你已经想好下一句要说什么时用，消息会在本轮结束后自动发出，不用干等。",
+      "params": [
+        {
+          "token": "<message>",
+          "zh": "要排队的消息内容。"
+        }
+      ],
+      "related": [
+        "btw",
+        "retry",
+        "pause"
+      ]
+    },
+    "btw": {
+      "when": "正事聊到一半、突然想顺带问个不相关的小问题，又不想打断主线时用；不带参数可回顾本会话问过的旁支问题。",
+      "params": [
+        {
+          "token": "question",
+          "zh": "旁支问题的内容。"
+        }
+      ],
+      "related": [
+        "queue",
+        "tan",
+        "copy"
+      ]
+    },
+    "copy": {
+      "when": "对话里出现了一段想拿走的代码或文本、用鼠标框选太麻烦时用，可以逐块挑选复制。",
+      "related": [
+        "open",
+        "export",
+        "dump"
+      ]
+    },
+    "open": {
+      "when": "对话里刚出现过链接、想直接在浏览器里打开看时用；有多条链接时先用挑选命令选定一条。",
+      "related": [
+        "copy",
+        "export"
+      ]
+    },
+    "export": {
+      "when": "想把整个会话存成一个 HTML 文件，方便发给别人看或自己归档时用。",
+      "params": [
+        {
+          "token": "--themes",
+          "zh": "列出导出可用的主题。"
+        },
+        {
+          "token": "path",
+          "zh": "输出文件路径，缺省为自动生成的文件名。"
+        }
+      ],
+      "cautions": [
+        "会把完整会话内容写入你指定的文件，注意别把含密钥的内容发出去。"
+      ],
+      "related": [
+        "dump",
+        "share",
+        "copy"
+      ]
+    },
+    "dump": {
+      "when": "会话出了怪问题、需要把完整记录和请求报文交给开发者排查时用；会复制到剪贴板并写出 LLM 请求 JSON。",
+      "params": [
+        {
+          "token": "all",
+          "zh": "把子 agent 的记录也一起打进 zip。"
+        },
+        {
+          "token": "anon",
+          "zh": "打包含子 agent 的 zip，但做匿名化处理。"
+        }
+      ],
+      "cautions": [
+        "会把会话内容写入剪贴板和本地文件，含敏感信息，分享前先检查。"
+      ],
+      "related": [
+        "export",
+        "debug",
+        "trace"
+      ]
+    },
+    "local": {
+      "when": "agent 把计划、报告等写进了会话的 local:// 文件，想直接在自己的编辑器里查看或修改时用。",
+      "params": [
+        {
+          "token": "name",
+          "zh": "local:// 下的文件名；缺省先弹出选择列表。"
+        }
+      ],
+      "related": [
+        "export",
+        "copy"
+      ]
+    },
+    "clear": {
+      "when": "当前会话的上下文已经很臃肿、回答开始变慢变差，但话题本身还要继续时用；会话记录保留，只清空上下文。",
+      "cautions": [
+        "会整段清空模型上下文且不生成摘要，之前的细节模型完全看不到；重要结论先记下来。"
+      ],
+      "related": [
+        "compact",
+        "shake",
+        "handoff"
+      ]
+    },
+    "fresh": {
+      "when": "模型连接卡住、报错或行为异常，怀疑是连接状态问题而不是上下文问题时用；只重置连接，不动本地记录。",
+      "related": [
+        "clear",
+        "retry",
+        "model"
+      ]
+    },
+    "compact": {
+      "when": "上下文快满了但还想继续当前话题时，手动压缩历史以腾出空间。",
+      "params": [
+        {
+          "token": "soft",
+          "zh": "在本地用当前模型生成摘要。"
+        },
+        {
+          "token": "remote",
+          "zh": "优先尝试服务端压缩，不可用时回退到 soft。"
+        },
+        {
+          "token": "snapcompact",
+          "zh": "把会话历史归档为图片，不调用 LLM，也不接受 focus。"
+        },
+        {
+          "token": "handoff",
+          "zh": "在后台生成交接摘要，然后原地压缩。"
+        },
+        {
+          "token": "focus",
+          "zh": "告诉压缩过程要重点保留哪些内容。"
+        }
+      ],
+      "cautions": [
+        "摘要式压缩会用摘要替换部分细节，关键结论建议先让模型复述确认。"
+      ],
+      "related": [
+        "clear",
+        "shake",
+        "handoff"
+      ]
+    },
+    "shake": {
+      "when": "上下文里塞满了冗长的工具输出、图片或思考过程，想定向甩掉其中一类包袱时用，比整轮压缩更精准。",
+      "params": [
+        {
+          "token": "elide",
+          "zh": "丢弃过长的工具结果，只留摘要。"
+        },
+        {
+          "token": "images",
+          "zh": "丢弃上下文里的图片内容。"
+        },
+        {
+          "token": "thinking",
+          "zh": "丢弃模型的思考过程，只留结论。"
+        }
+      ],
+      "cautions": [
+        "丢弃的内容不可恢复；甩掉思考过程后，模型后续可能忘记当初为什么这么做。"
+      ],
+      "related": [
+        "compact",
+        "clear",
+        "context"
+      ]
+    },
+    "handoff": {
+      "when": "想把当前进度交给另一个会话或模型时用；与 /compact handoff 相同，在后台生成交接摘要并原地压缩。",
+      "params": [
+        {
+          "token": "focus instructions",
+          "zh": "交代摘要里必须保留的重点，例如保留失败排查过程。"
+        }
+      ],
+      "cautions": [
+        "交接后当前上下文会被压缩，没写进摘要的细节会丢失，交代重点时尽量具体。"
+      ],
+      "related": [
+        "compact",
+        "clear",
+        "export"
+      ]
+    },
+    "refresh": {
+      "when": "改了工具、MCP、技能或设置，但还没生效、又不想重启时用；会立即应用挂起的上下文变更，没有挂起变更时则无事发生。",
+      "cautions": [
+        "应用变更会让下一次请求重写已缓存的 prompt，prompt cache 断一次，多花一轮缓存成本。"
+      ],
+      "related": [
+        "reload-plugins",
+        "mcp",
+        "settings",
+        "skills"
+      ]
+    },
+    "context": {
+      "when": "感觉回答变差、怀疑上下文快爆了，想先看清各类内容各占了多少空间再决定怎么瘦身时用。",
+      "related": [
+        "compact",
+        "shake",
+        "clear"
+      ]
+    },
+    "plan": {
+      "when": "需求比较大、想先看方案再动手时用：进入计划模式后模型只给计划、经你确认后才执行。",
+      "params": [
+        {
+          "token": "prompt",
+          "zh": "要规划的需求；省略则只切换模式"
+        }
+      ],
+      "related": [
+        "plan-review",
+        "compact",
+        "handoff"
+      ]
+    },
+    "plan-review": {
+      "when": "已经切走、想回头再看一眼最新那份计划评审时用，只能在计划模式里打开。",
+      "related": [
+        "plan"
+      ]
+    },
+    "vibe": {
+      "when": "想当甩手掌柜时用：主会话只做只读指挥，把具体活派给常驻的 fast/good 工作会话并行去干。",
+      "params": [
+        {
+          "token": "prompt",
+          "zh": "交给并行工作会话的目标"
+        }
+      ],
+      "cautions": [
+        "会拉起常驻工作会话并行干活，同样消耗额度与并发槽位"
+      ],
+      "related": [
+        "tan",
+        "jobs",
+        "hub"
+      ]
+    },
+    "goal": {
+      "when": "目标明确但路径很长、想让模型自主多轮推进时用，比如“把这个迁移做完”。",
+      "params": [
+        {
+          "token": "[objective]",
+          "zh": "直接给出目标描述并进入目标模式"
+        },
+        {
+          "token": "set",
+          "zh": "设定目标"
+        },
+        {
+          "token": "show",
+          "zh": "查看当前目标与进度"
+        },
+        {
+          "token": "pause",
+          "zh": "暂停目标推进"
+        },
+        {
+          "token": "resume",
+          "zh": "恢复被暂停的目标"
+        },
+        {
+          "token": "drop",
+          "zh": "丢弃当前目标"
+        },
+        {
+          "token": "budget",
+          "zh": "设 token 预算防跑飞（<N|off>，省略看当前用量）"
+        }
+      ],
+      "cautions": [
+        "目标模式会自主多轮推进，消耗额度较快；drop 会丢弃当前目标，进度不可恢复"
+      ],
+      "related": [
+        "guided-goal",
+        "pause",
+        "jobs"
+      ]
+    },
+    "precise": {
+      "when": "任务要求高、怕模型偷工减料草草收尾时用：开启后 Jev 检测到切角时会让它自动继续补完。",
+      "params": [
+        {
+          "token": "[prompt]",
+          "zh": "要精确完成的目标；省略则只开关精确模式"
+        }
+      ],
+      "cautions": [
+        "计划、vibe、目标模式开启时精确模式会被挡下（界面会提示 blocked）；自动续跑会多消耗额度。"
+      ],
+      "related": [
+        "goal",
+        "plan",
+        "effort"
+      ]
+    },
+    "guided-goal": {
+      "when": "想用目标模式但目标还说不清楚时用：模型会通过问答帮你把目标定下来再开工。",
+      "params": [
+        {
+          "token": "rough objective",
+          "zh": "大致的目标方向，细节在问答中补齐"
+        }
+      ],
+      "cautions": [
+        "目标定下来后会进入目标模式自主推进，消耗额度较快"
+      ],
+      "related": [
+        "goal"
+      ]
+    },
+    "loop": {
+      "when": "同一件事要反复试直到满足条件时用，比如改完跑测试、不通过就继续修。",
+      "params": [
+        {
+          "token": "count",
+          "zh": "固定轮数，如 5"
+        },
+        {
+          "token": "duration",
+          "zh": "持续时长，如 30m"
+        },
+        {
+          "token": "--while",
+          "zh": "命令成功时继续下一轮"
+        },
+        {
+          "token": "--until",
+          "zh": "命令成功时停止循环"
+        },
+        {
+          "token": "'<cmd>'",
+          "zh": "判停用的 shell 命令，写在引号里"
+        },
+        {
+          "token": "prompt",
+          "zh": "每轮重发的提示词"
+        }
+      ],
+      "cautions": [
+        "每轮都是一次完整调用，长期循环消耗额度很快；--until 条件一直不满足时会一直跑下去"
+      ],
+      "related": [
+        "pause",
+        "jobs",
+        "retry"
+      ]
+    },
+    "live": {
+      "when": "想用说话代替打字、实时跟模型边聊边改时用，会进入基于 Codex 的语音模式。"
+    },
+    "model": {
+      "when": "本会话当前模型不顺手、想换一个继续聊时用，会弹出模型选择器。",
+      "related": [
+        "switch",
+        "modelpreset",
+        "effort"
+      ]
+    },
+    "switch": {
+      "when": "知道要换哪个模型、想一行命令直接切过去时用，支持模糊名、@角色和 :档位。",
+      "params": [
+        {
+          "token": "model",
+          "zh": "目标模型，支持模糊匹配、@角色与 :档位，如 @slow:high"
+        }
+      ],
+      "related": [
+        "model",
+        "modelpreset",
+        "effort"
+      ]
+    },
+    "fast": {
+      "when": "赶时间、愿意为更快响应多花钱时用：开启 priority 极速档；不带参数是切换开关，ultra 是旧写法（等同 /ultrafast on）。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启极速档"
+        },
+        {
+          "token": "ultra",
+          "zh": "旧写法：开启 Ultrafast 档（等同 /ultrafast on）"
+        },
+        {
+          "token": "off",
+          "zh": "关闭，回到普通档"
+        }
+      ],
+      "cautions": [
+        "极速档按更高费率计费，当前模型不支持时命令会报错并提示可用档位；用完记得 off。想看状态用 /session info。"
+      ],
+      "related": [
+        "ultrafast",
+        "slow",
+        "effort",
+        "usage"
+      ]
+    },
+    "ultrafast": {
+      "when": "想开比 Fast 更高一档的 Ultrafast 时用，仅部分 OpenAI 系列模型支持；不支持时会回落到 Fast 并提示。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启 Ultrafast 档"
+        },
+        {
+          "token": "off",
+          "zh": "关闭 Ultrafast 档"
+        }
+      ],
+      "cautions": [
+        "仅部分 OpenAI 系列模型支持，当前模型不支持时开启失败（可能只停留在 Fast）。"
+      ],
+      "related": [
+        "fast",
+        "slow",
+        "effort"
+      ]
+    },
+    "sampling": {
+      "when": "想查看或临时改本会话采样参数时用：不带参数列出当前 temperature/top_p/top_k，给出参数名与数值即改该项。",
+      "params": [
+        {
+          "token": "temperature",
+          "zh": "温度采样：非负有限数（不带数值只查看该项）"
+        },
+        {
+          "token": "top_p",
+          "zh": "核采样：0 到 1 之间的数"
+        },
+        {
+          "token": "top_k",
+          "zh": "top-k 采样：非负整数"
+        },
+        {
+          "token": "value|default",
+          "zh": "要设置的新数值，或 default 恢复该参数的默认（清除本会话覆盖）"
+        }
+      ],
+      "cautions": [
+        "受服务商支持限制：当前模型/服务商不支持某参数时设置不生效或被忽略；参数只改本会话，不写全局配置。"
+      ],
+      "related": [
+        "effort",
+        "model",
+        "session"
+      ]
+    },
+    "slow": {
+      "when": "不赶时间、想省钱时用：OpenAI/Google 走 flex 便宜档，Anthropic 限额后低优先级续跑；不带参数是切换开关。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启慢速档"
+        },
+        {
+          "token": "off",
+          "zh": "关闭，回到普通档"
+        }
+      ],
+      "cautions": [
+        "当前模型没有 slow 模式时会报错；想看状态用 /session info。"
+      ],
+      "related": [
+        "fast",
+        "ultrafast",
+        "effort",
+        "usage"
+      ]
+    },
+    "effort": {
+      "when": "觉得模型想得太浅或太深时用：调本会话的推理强度档位，难题调高、简单活调低。",
+      "params": [
+        {
+          "token": "level",
+          "zh": "推理强度档位，如 high"
+        }
+      ],
+      "cautions": [
+        "会改变本会话的推理档位，影响之后所有回合的延迟与费用"
+      ],
+      "related": [
+        "model",
+        "switch",
+        "modelpreset"
+      ]
+    },
+    "modelpreset": {
+      "when": "有几套常用的角色模型加推理档位组合、想一键来回切时用，先 save 存下来再 switch。",
+      "params": [
+        {
+          "token": "save",
+          "zh": "把当前组合存为预设"
+        },
+        {
+          "token": "switch",
+          "zh": "切换到指定预设"
+        },
+        {
+          "token": "clear",
+          "zh": "退出当前预设、回到配置里的角色模型"
+        },
+        {
+          "token": "delete",
+          "zh": "删除指定预设"
+        },
+        {
+          "token": "list",
+          "zh": "列出全部预设"
+        },
+        {
+          "token": "name",
+          "zh": "预设名"
+        }
+      ],
+      "cautions": [
+        "delete 会删除指定预设，不可撤销（只删配置，不影响当前会话）"
+      ],
+      "related": [
+        "model",
+        "switch",
+        "effort"
+      ]
+    },
+    "prewalk": {
+      "when": "规划和执行想用不同模型时用：先用规划模型出方案，到第一次改代码时自动交接到执行模型继续。",
+      "params": [
+        {
+          "token": "into",
+          "zh": "交接目标模型（省略则用 prewalk.into 配置，缺省 @smol）"
+        },
+        {
+          "token": "restart",
+          "zh": "回到规划模型并重新预约交接，可跟 [from] [into] 指定两端模型"
+        },
+        {
+          "token": "from",
+          "zh": "restart 的来源（规划）模型（省略则用 prewalk.from 配置）"
+        },
+        {
+          "token": "off",
+          "zh": "取消已预约的交接，不换模型"
+        }
+      ],
+      "related": [
+        "model",
+        "switch",
+        "agents"
+      ]
+    },
+    "extended-context": {
+      "when": "上下文总是不够用、大仓库塞不下时用：打开扩展上下文窗口换取更大的容量。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启扩展上下文窗口"
+        },
+        {
+          "token": "off",
+          "zh": "关闭"
+        },
+        {
+          "token": "status",
+          "zh": "查看当前开关状态"
+        }
+      ],
+      "cautions": [
+        "窗口变大后每轮消耗的 token 显著增加，费用跟着涨"
+      ],
+      "related": [
+        "context",
+        "compact",
+        "shake"
+      ]
+    },
+    "tan": {
+      "when": "手头主线不能断、又有个旁支小活要查要改时用：丢给后台 agent 去做，做完回来汇报。",
+      "params": [
+        {
+          "token": "<work>",
+          "zh": "旁支任务描述"
+        }
+      ],
+      "cautions": [
+        "后台任务同样消耗额度与并发槽位，开多了会挤占主线"
+      ],
+      "related": [
+        "jobs",
+        "hub",
+        "vibe"
+      ]
+    },
+    "omfg": {
+      "when": "模型刚犯了你之前明确说过的错、气得想骂人时用：把这条抱怨沉淀成 TTSR 规则防止重犯。",
+      "params": [
+        {
+          "token": "<complaint>",
+          "zh": "不想再犯的那次抱怨，写清楚错在哪"
+        }
+      ],
+      "cautions": [
+        "规则会写盘并长期生效；写错或写太宽的规则会影响之后所有会话的行为"
+      ],
+      "related": [
+        "memory"
+      ]
+    },
+    "force": {
+      "when": "模型老是选错工具、你明确知道下一轮该调哪个工具时用，强制它用指定的工具走一轮。",
+      "params": [
+        {
+          "token": "<tool-name>",
+          "zh": "强制使用的工具名"
+        },
+        {
+          "token": "prompt",
+          "zh": "给下一轮的提示"
+        }
+      ],
+      "cautions": [
+        "强制指定工具可能让模型在不合适的场景调工具、做出错误操作"
+      ],
+      "related": [
+        "tools",
+        "retry"
+      ]
+    },
+    "ratchet": {
+      "when": "有一套反复跑的流程、想让它越跑越好时用：自动建评测集并爬坡优化流程。",
+      "params": [
+        {
+          "token": "flow and goal",
+          "zh": "要优化的流程描述与目标"
+        }
+      ],
+      "cautions": [
+        "会自动多轮跑评测与优化，消耗额度较多"
+      ],
+      "related": [
+        "cleanse",
+        "advisor"
+      ]
+    },
+    "advisor": {
+      "when": "对模型输出不放心、想每轮都有个评审官复核一遍时用，关键改动前建议打开。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启评审官"
+        },
+        {
+          "token": "off",
+          "zh": "关闭评审官"
+        },
+        {
+          "token": "status",
+          "zh": "查看评审官状态"
+        },
+        {
+          "token": "dump",
+          "zh": "导出评审记录"
+        },
+        {
+          "token": "raw",
+          "zh": "导出原始评审记录"
+        },
+        {
+          "token": "configure",
+          "zh": "配置评审官"
+        }
+      ],
+      "cautions": [
+        "开启后每轮多一次复核调用，会增加延迟与费用"
+      ],
+      "related": [
+        "model",
+        "effort",
+        "plan-review"
+      ]
+    },
+    "todo": {
+      "when": "长任务步骤多、怕模型跑偏或漏步时用：维护一份待办清单并让模型按清单推进。",
+      "params": [
+        {
+          "token": "append",
+          "zh": "追加一条待办"
+        },
+        {
+          "token": "start",
+          "zh": "标记某条开始做"
+        },
+        {
+          "token": "done",
+          "zh": "标记某条已完成"
+        },
+        {
+          "token": "drop",
+          "zh": "丢弃某条待办"
+        },
+        {
+          "token": "rm",
+          "zh": "删除某条待办"
+        },
+        {
+          "token": "edit",
+          "zh": "编辑待办内容"
+        },
+        {
+          "token": "expand",
+          "zh": "展开待办详情"
+        },
+        {
+          "token": "collapse",
+          "zh": "折叠待办详情"
+        },
+        {
+          "token": "export",
+          "zh": "导出待办清单"
+        },
+        {
+          "token": "import",
+          "zh": "从外部导入待办"
+        },
+        {
+          "token": "copy",
+          "zh": "复制待办内容"
+        }
+      ],
+      "cautions": [
+        "done 会改变待办状态；drop/rm 删掉的待办不可恢复"
+      ],
+      "related": [
+        "handoff",
+        "plan"
+      ]
+    },
+    "jobs": {
+      "when": "起了后台任务后想看跑得怎么样、或某个任务卡住想杀掉时用。",
+      "params": [
+        {
+          "token": "full",
+          "zh": "查看完整任务详情"
+        },
+        {
+          "token": "kill <id>",
+          "zh": "终止指定 id 的后台任务"
+        },
+        {
+          "token": "kill all",
+          "zh": "终止全部后台任务"
+        }
+      ],
+      "cautions": [
+        "kill 会终止后台任务，未完成的工作会丢失"
+      ],
+      "related": [
+        "tan",
+        "hub",
+        "pause"
+      ]
+    },
+    "agents": {
+      "when": "想统一管理手头的 agent、模型和交接时用，会打开 agent 中心。",
+      "related": [
+        "hub",
+        "jobs",
+        "model"
+      ]
+    },
+    "hub": {
+      "when": "同时跑着多个 agent、想一眼看清谁在干什么时用，会打开实时总览。",
+      "related": [
+        "agents",
+        "jobs",
+        "pause"
+      ]
+    },
+    "computer": {
+      "when": "任务必须动真桌面（点窗口、操作 GUI 软件）时用，打开桌面操控执行环境。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "开启桌面操控"
+        },
+        {
+          "token": "off",
+          "zh": "关闭桌面操控"
+        }
+      ],
+      "cautions": [
+        "模型会实际操控你的桌面，可能误点误操作；只在可信任务中开启，用完及时 off；想看状态用 /session info"
+      ],
+      "related": [
+        "tools",
+        "pause"
+      ]
+    },
+    "pause": {
+      "when": "发现 agent 们跑偏了、想先叫停所有人再处理时用，一键冻结全部 agent 直到恢复。",
+      "cautions": [
+        "冻结期间所有前后台 agent 全部停滞，记得回来恢复"
+      ],
+      "related": [
+        "jobs",
+        "hub",
+        "retry"
+      ]
+    },
+    "forget-approvals": {
+      "when": "之前点了 Ask and remember、现在想收回对某些文件或目录的信任时用，清掉记住的审批。"
+    },
+    "retry": {
+      "when": "上一轮因为报错、超时或输出不对而失败时用，原样重试一次。",
+      "cautions": [
+        "重试会重新执行上一轮，有副作用的操作（如写文件、发请求）可能被重复执行"
+      ],
+      "related": [
+        "fresh",
+        "force"
+      ]
+    },
+    "wt": {
+      "when": "想在干净的分支上动代码、又不想污染当前工作区时；当前目录的未提交改动会跟着会话一起搬过去。",
+      "cautions": [
+        "会把当前改动搬到新 worktree，原目录的工作区状态随之变化，搬之前先确认没有不想带走的改动。"
+      ],
+      "params": [
+        {
+          "token": "<branch>",
+          "zh": "新分支名；省略则交互式选择。"
+        }
+      ],
+      "related": [
+        "git",
+        "move",
+        "fork"
+      ]
+    },
+    "add-dir": {
+      "when": "当前任务涉及多个目录（比如前后端分仓），需要让 agent 同时读写会话外的目录时。",
+      "cautions": [
+        "该目录会进入 agent 的可操作范围，含敏感文件的目录谨慎添加。"
+      ],
+      "params": [
+        {
+          "token": "<path>",
+          "zh": "要加入会话的目录路径。"
+        }
+      ],
+      "related": [
+        "dirs",
+        "remove-dir"
+      ]
+    },
+    "remove-dir": {
+      "when": "某个目录的任务已结束，想缩小 agent 的可操作范围、避免它误改不相关的目录时。",
+      "params": [
+        {
+          "token": "<path>",
+          "zh": "要从会话移除的目录路径。"
+        }
+      ],
+      "related": [
+        "dirs",
+        "add-dir"
+      ]
+    },
+    "dirs": {
+      "when": "不确定 agent 当前能操作哪些目录，想核对会话的工作目录清单时。",
+      "related": [
+        "add-dir",
+        "remove-dir"
+      ]
+    },
+    "git": {
+      "when": "想在不离开终端的情况下浏览提交、分支与改动，或做提交、切分支等日常版本控制操作时。",
+      "params": [
+        {
+          "token": "revision",
+          "zh": "打开时定位到的提交、分支或标签；省略则打开默认视图。"
+        }
+      ],
+      "related": [
+        "wt",
+        "move"
+      ]
+    },
+    "commit": {
+      "when": "只想提交当前 agent 及其子 agent 的改动，而不纳入工作区里其他改动时用。",
+      "params": [
+        {
+          "token": "instructions",
+          "zh": "可选的提交说明，例如要提交的范围。"
+        }
+      ],
+      "cautions": [
+        "需要启用 eval，并打开 commit.enabled。"
+      ],
+      "related": [
+        "git",
+        "cleanse"
+      ]
+    },
+    "share": {
+      "when": "想把当前会话发给别人看（比如请同事帮忙看一次排查过程）时；对方通过链接打开只读副本。",
+      "cautions": [
+        "会生成一条加密链接，拿到链接的人可打开这次会话的内容；确认不含密钥、Token 等敏感信息再分享。"
+      ],
+      "related": [
+        "export",
+        "collab",
+        "dump"
+      ]
+    },
+    "collab": {
+      "when": "需要别人实时看你操作、甚至一起参与当前会话（比如结对排查线上问题）时。",
+      "cautions": [
+        "共享期间对方可实时看到会话内容（含终端输出）；协作结束记得 stop。"
+      ],
+      "params": [
+        {
+          "token": "start",
+          "zh": "开始共享当前会话。"
+        },
+        {
+          "token": "view",
+          "zh": "查看一次实时共享。"
+        },
+        {
+          "token": "list",
+          "zh": "列出正在进行的共享。"
+        },
+        {
+          "token": "stop",
+          "zh": "停止当前共享。"
+        },
+        {
+          "token": "status",
+          "zh": "查看共享状态。"
+        },
+        {
+          "token": "relayUrl",
+          "zh": "自建中继地址；省略则用默认中继。"
+        }
+      ],
+      "related": [
+        "share",
+        "join",
+        "leave"
+      ]
+    },
+    "join": {
+      "when": "同事发来一条协作链接，邀请你实时加入他的会话一起看、一起操作时。",
+      "params": [
+        {
+          "token": "<link>",
+          "zh": "对方发来的协作链接。"
+        }
+      ],
+      "related": [
+        "collab",
+        "leave"
+      ]
+    },
+    "leave": {
+      "when": "已经看完或帮完忙，想退出别人共享给你的协作会话时。",
+      "related": [
+        "join",
+        "collab"
+      ]
+    },
+    "marketplace": {
+      "when": "想从插件市场找现成能力（比如新的评审流程、部署工具）装进 omp 时。",
+      "cautions": [
+        "remove 会卸载插件，插件提供的命令、工具与钩子随之失效。"
+      ],
+      "params": [
+        {
+          "token": "list",
+          "zh": "列出市场中的可用插件。"
+        },
+        {
+          "token": "discover",
+          "zh": "发现、浏览市场中的插件。"
+        },
+        {
+          "token": "add",
+          "zh": "添加一个市场源。"
+        },
+        {
+          "token": "install",
+          "zh": "安装指定插件。"
+        },
+        {
+          "token": "update",
+          "zh": "更新市场索引或已装插件。"
+        },
+        {
+          "token": "remove",
+          "zh": "卸载指定插件。"
+        }
+      ],
+      "related": [
+        "plugins",
+        "reload-plugins",
+        "skills"
+      ]
+    },
+    "plugins": {
+      "when": "想看看装了哪些插件，或临时关掉某个捣乱的插件、稍后再重新启用时。",
+      "params": [
+        {
+          "token": "list",
+          "zh": "列出已安装的插件。"
+        },
+        {
+          "token": "enable",
+          "zh": "启用指定插件。"
+        },
+        {
+          "token": "disable",
+          "zh": "停用指定插件（不停删，随时可再启用）。"
+        }
+      ],
+      "related": [
+        "marketplace",
+        "reload-plugins",
+        "extensions"
+      ]
+    },
+    "reload-plugins": {
+      "when": "刚装好、升级完或手动改过插件，需要让新技能、命令与工具立即生效、又不想重启应用时。",
+      "related": [
+        "plugins",
+        "marketplace"
+      ]
+    },
+    "skills": {
+      "when": "想从技能注册表找现成技能（比如某种代码规范检查）装进来用时。",
+      "params": [
+        {
+          "token": "search",
+          "zh": "按关键词搜索技能。"
+        },
+        {
+          "token": "install",
+          "zh": "安装指定技能。"
+        },
+        {
+          "token": "installed",
+          "zh": "列出已安装的技能。"
+        },
+        {
+          "token": "update",
+          "zh": "更新已安装的技能。"
+        },
+        {
+          "token": "learned",
+          "zh": "查看已学习（自动学习）的技能及其来源。"
+        },
+        {
+          "token": "forget",
+          "zh": "删除一个已学习的技能（后跟技能名）。"
+        }
+      ],
+      "related": [
+        "marketplace",
+        "plugins",
+        "skillful"
+      ]
+    },
+    "mcp": {
+      "when": "需要接外部数据源或工具（比如数据库、浏览器、云服务）进会话，让 agent 直接调用时。",
+      "cautions": [
+        "remove 会删除该服务的配置，需重新配置才能恢复；外部服务只接可信来源。"
+      ],
+      "params": [
+        {
+          "token": "list",
+          "zh": "列出已配置的服务。"
+        },
+        {
+          "token": "add",
+          "zh": "添加一个服务。"
+        },
+        {
+          "token": "remove",
+          "zh": "移除指定服务及其配置。"
+        },
+        {
+          "token": "test",
+          "zh": "测试指定服务的连通性。"
+        },
+        {
+          "token": "enable",
+          "zh": "启用指定服务。"
+        },
+        {
+          "token": "disable",
+          "zh": "停用指定服务。"
+        }
+      ],
+      "related": [
+        "plugins",
+        "reload-plugins",
+        "extensions"
+      ]
+    },
+    "skillful": {
+      "when": "技能太多把系统提示撑大、想省上下文，或者反过来想让 agent 重新看到技能列表时。",
+      "params": [
+        {
+          "token": "on",
+          "zh": "在系统提示中展示技能列表。"
+        },
+        {
+          "token": "off",
+          "zh": "在系统提示中隐藏技能列表。"
+        },
+        {
+          "token": "status",
+          "zh": "查看当前开关状态。"
+        }
+      ],
+      "related": [
+        "skills"
+      ]
+    },
+    "secrets": {
+      "when": "需要把 API key 等密钥保存下来供会话引用、或查看/清理已保存与会话级密钥时用；值只在隐藏输入里填，不要写进命令行参数。",
+      "params": [
+        {
+          "token": "list",
+          "zh": "列出已保存的密钥和会话级密钥（缺省动作）"
+        },
+        {
+          "token": "add",
+          "zh": "在隐藏输入中保存一个新密钥，后跟密钥名"
+        },
+        {
+          "token": "rm",
+          "zh": "删除一个已保存密钥，或用 #<n> 删除会话级密钥"
+        },
+        {
+          "token": "<name>",
+          "zh": "要删除的已保存密钥名"
+        },
+        {
+          "token": "#<n>",
+          "zh": "会话级密钥的编号（list 里显示的序号）"
+        },
+        {
+          "token": "[name]",
+          "zh": "add 时的密钥名；省略则交互询问"
+        }
+      ],
+      "cautions": [
+        "rm 会删除已保存密钥（会话级 #<n> 为删会话里的临时条目）；删前先 list 核对名字。保存位置可能是系统钥匙串或 agent.db，list 会标明存储处。"
+      ],
+      "related": [
+        "settings",
+        "login"
+      ]
+    },
+    "extensions": {
+      "when": "想在一个地方总览各类扩展（插件、技能、外部服务等）的状态并统一管理时。",
+      "related": [
+        "plugins",
+        "skills",
+        "mcp"
+      ]
+    },
+    "ssh": {
+      "when": "需要在 omp 里管理常用的远程主机（比如给远程开发或部署用的机器建 profile）时。",
+      "cautions": [
+        "remove 会删除该主机的保存信息，需要重新添加。"
+      ],
+      "params": [
+        {
+          "token": "add",
+          "zh": "添加一台主机。"
+        },
+        {
+          "token": "list",
+          "zh": "列出已保存的主机。"
+        },
+        {
+          "token": "remove",
+          "zh": "删除指定主机。"
+        },
+        {
+          "token": "help",
+          "zh": "查看主机管理的帮助。"
+        }
+      ],
+      "related": [
+        "settings",
+        "setup"
+      ]
+    },
+    "settings": {
+      "when": "想改通用设置（外观、行为偏好等），但记不清配置项写在哪个文件时。",
+      "related": [
+        "setup",
+        "login"
+      ]
+    },
+    "setup": {
+      "when": "刚装好或换了服务商，需要登录账号、配密钥或打开联网搜索时。",
+      "params": [
+        {
+          "token": "providers",
+          "zh": "直接打开服务商配置页；省略则打开完整配置向导。"
+        }
+      ],
+      "related": [
+        "login",
+        "settings",
+        "model"
+      ]
+    },
+    "login": {
+      "when": "服务商需要重新做 OAuth 登录（比如换了电脑，或 Token 过期被踢下线）时。",
+      "params": [
+        {
+          "token": "provider",
+          "zh": "要登录的服务商；省略则交互式选择。"
+        },
+        {
+          "token": "redirect URL",
+          "zh": "浏览器回跳地址，远程登录流程用。"
+        }
+      ],
+      "related": [
+        "logout",
+        "setup",
+        "session"
+      ]
+    },
+    "logout": {
+      "when": "不再用某个 OAuth 账号（比如换了工作账号，或清理共用机器上的登录态）时。",
+      "cautions": [
+        "会移除该账号的本地凭据，登出后相关模型不可用，直到重新登录。"
+      ],
+      "params": [
+        {
+          "token": "provider",
+          "zh": "要登出的服务商；省略则交互式选择。"
+        }
+      ],
+      "related": [
+        "login",
+        "setup"
+      ]
+    },
+    "browser": {
+      "when": "浏览器预设跑不起来、想亲眼看页面发生了什么，或者反过来想切回无界面省资源时。",
+      "params": [
+        {
+          "token": "headless",
+          "zh": "无界面模式，后台运行浏览器。"
+        },
+        {
+          "token": "visible",
+          "zh": "有界面模式，能看到浏览器窗口。"
+        }
+      ],
+      "related": [
+        "settings"
+      ]
+    },
+    "cleanse": {
+      "when": "项目里攒了一堆类型报错、lint 告警或测试失败，想让多个子 agent 并行分头修时用它。",
+      "cautions": [
+        "会并行起很多子 agent 并实际改代码，大项目一次跑下来消耗额度不少，先用 --tests 或小范围试一次。"
+      ],
+      "params": [
+        {
+          "token": "[request]",
+          "zh": "限定要处理的问题，如 ts errors；省略则全量诊断。"
+        },
+        {
+          "token": "--all",
+          "zh": "全量诊断并修复，而不仅是当前改动涉及的问题。"
+        },
+        {
+          "token": "--tests",
+          "zh": "只处理测试相关的问题。"
+        },
+        {
+          "token": "-n <agents>",
+          "zh": "并行子 agent 数量。"
+        },
+        {
+          "token": "-m <model>",
+          "zh": "子 agent 使用的模型。"
+        }
+      ],
+      "related": [
+        "security",
+        "usage",
+        "jobs"
+      ]
+    },
+    "debug": {
+      "when": "遇到奇怪行为（工具没按预期跑、界面状态不对）想看内部状态或开调试手段时用它。",
+      "related": [
+        "trace",
+        "stats"
+      ]
+    },
+    "security": {
+      "when": "想给项目做一次安全扫描，或查看、处置历史扫描结果时用它。",
+      "cautions": [
+        "scan 会实际跑扫描流程，大仓库耗时较长并消耗额度。"
+      ],
+      "params": [
+        {
+          "token": "plan",
+          "zh": "规划一次扫描：定范围与策略，还不执行。"
+        },
+        {
+          "token": "scan",
+          "zh": "按规划执行扫描。"
+        },
+        {
+          "token": "status",
+          "zh": "查看当前扫描进度。"
+        },
+        {
+          "token": "show",
+          "zh": "查看某次扫描的详细结果。"
+        },
+        {
+          "token": "cancel",
+          "zh": "取消正在跑的扫描。"
+        }
+      ],
+      "related": [
+        "cleanse",
+        "usage"
+      ]
+    },
+    "trace": {
+      "when": "想看清本会话这一轮到底走了哪些工具调用、花了多少 token 时用它，会在统计面板里打开链路。",
+      "related": [
+        "stats",
+        "usage"
+      ]
+    },
+    "stats": {
+      "when": "想在浏览器里看用量、耗时、会话链路等统计面板时用它，会在本机起一个服务。",
+      "params": [
+        {
+          "token": "--port <port>",
+          "zh": "面板服务的监听端口。"
+        },
+        {
+          "token": "--host <host>",
+          "zh": "面板服务的监听地址。"
+        }
+      ],
+      "related": [
+        "usage",
+        "trace"
+      ]
+    },
+    "perf": {
+      "when": "界面卡顿、怀疑 CPU 被占满时用：查看 CPU 采样报告，看哪些函数最吃 CPU、哪些卡顿最严重。",
+      "params": [
+        {
+          "token": "days",
+          "zh": "往前看的天数，1–30，缺省 7 天。"
+        }
+      ],
+      "cautions": [
+        "只读报告，本身不改任何东西；没有采样数据时会说明采样未开启或暂无报告。"
+      ],
+      "related": [
+        "debug",
+        "stats",
+        "trace"
+      ]
+    },
+    "usage": {
+      "when": "想确认各服务商的剩余额度、限额重置时间，或用量显示不对想重拉时用它。",
+      "params": [
+        {
+          "token": "show",
+          "zh": "显示当前用量与限额明细。"
+        },
+        {
+          "token": "reset",
+          "zh": "重置本地用量缓存并重新同步。"
+        },
+        {
+          "token": "provider/credential-id",
+          "zh": "只重置指定凭证的用量，如 openai/acc1。"
+        },
+        {
+          "token": "provider/active",
+          "zh": "只重置该服务商当前生效凭证的用量。"
+        }
+      ],
+      "related": [
+        "stats",
+        "model"
+      ]
+    },
+    "changelog": {
+      "when": "升级后想看看新版本改了什么，或确认某个行为变化是不是版本更新带来时用它。",
+      "params": [
+        {
+          "token": "full",
+          "zh": "查看完整更新日志。"
+        },
+        {
+          "token": "last [N]",
+          "zh": "只看最近 N 个版本的更新日志。"
+        }
+      ],
+      "related": [
+        "stats"
+      ]
+    },
+    "memory": {
+      "when": "记忆库行为异常（记不住、记错了）或想查看、整理长期记忆时用它。",
+      "cautions": [
+        "mnemopi 后端下 clear 会删除整个记忆库，不可撤销。",
+        "reset / rebuild 会重建记忆索引，大记忆库耗时较长。"
+      ],
+      "params": [
+        {
+          "token": "view",
+          "zh": "查看记忆内容。"
+        },
+        {
+          "token": "stats",
+          "zh": "查看记忆库统计信息。"
+        },
+        {
+          "token": "diagnose",
+          "zh": "诊断记忆库健康状况。"
+        },
+        {
+          "token": "clear",
+          "zh": "清空记忆（mnemopi 后端下是删整个库，慎用）。"
+        },
+        {
+          "token": "mm list",
+          "zh": "列出记忆条目。"
+        },
+        {
+          "token": "mm show",
+          "zh": "查看单条记忆详情。"
+        }
+      ],
+      "related": [
+        "context",
+        "compact"
+      ]
+    },
+    "review": {
+      "when": "想让人审 PR/MR 之前先过一遍 AI 审查，或接手别人的分支想快速了解改动质量时用它。",
+      "cautions": [
+        "审大 PR 会拉取大量 diff 并消耗较多额度。"
+      ],
+      "params": [
+        {
+          "token": "pr url",
+          "zh": "要审查的 PR/MR 链接。"
+        },
+        {
+          "token": "number",
+          "zh": "要审查的 PR/MR 编号；省略则在当前仓库里挑改动。"
+        }
+      ],
+      "related": [
+        "annotate",
+        "git"
+      ]
+    },
+    "green": {
+      "when": "分支 CI 老红、想让 agent 反复修反复重跑直到变绿时用它，它会生成一条拿来即用的提示。",
+      "cautions": [
+        "按生成的提示跑起来后会长时间占用一个会话反复试错，大项目烧额度很快。"
+      ],
+      "related": [
+        "jobs",
+        "tan"
+      ]
+    },
+    "annotate": {
+      "when": "想给某段回复、某条消息、本地改动或文件逐行加标注说明时用它。",
+      "params": [
+        {
+          "token": "latest",
+          "zh": "标注最近一次回复。"
+        },
+        {
+          "token": "message",
+          "zh": "标注会话里的某条消息。"
+        },
+        {
+          "token": "changes",
+          "zh": "标注本地未提交的改动。"
+        },
+        {
+          "token": "pr",
+          "zh": "标注当前分支关联的 PR 改动。"
+        },
+        {
+          "token": "file <path>",
+          "zh": "按路径标注指定文件。"
+        }
+      ],
+      "related": [
+        "review",
+        "copy"
+      ]
+    },
+    "restart": {
+      "when": "应用状态异常且 /fresh 无法恢复时用；以相同参数重启，恢复当前会话和仍在运行的子 agent。",
+      "cautions": [
+        "会重启整个 omp 进程。"
+      ],
+      "related": [
+        "fresh",
+        "exit"
+      ]
+    },
+    "exit": {
+      "when": "正常结束工作、想退出应用时用它。",
+      "related": [
+        "quit",
+        "restart"
+      ]
+    },
+    "quit": {
+      "when": "想退出应用时用它，和 exit 同义，q 是更短的别名。",
+      "related": [
+        "exit",
+        "restart"
+      ]
+    },
+    "hotkeys": {
+      "when": "忘记快捷键，或刚上手想看看有哪些键盘操作时用它。",
+      "related": [
+        "settings"
+      ]
+    },
+    "tools": {
+      "when": "怀疑某个工具没加载（如 MCP 工具缺失），想确认 agent 当前能看到哪些工具时用它。",
+      "related": [
+        "mcp",
+        "plugins"
+      ]
+    },
+    "record": {
+      "when": "想录一段屏幕回放来复现 bug 或演示操作时用它，再执行一次停止录制。",
+      "cautions": [
+        "录制内容会上传用于回放分享，屏幕上有密钥、token 等敏感信息时谨慎使用。"
+      ],
+      "related": [
+        "export",
+        "dump"
+      ]
+    }
+  },
+  "cliCommands": [
+    {
+      "name": "__complete",
+      "args": "<models|sessions> [-- <prefix>]",
+      "zh": "给 shell 补全用的内部命令：输出模型/会话候选（value<TAB>说明），日常不用手敲",
+      "tag": "配置",
+      "examples": [
+        "omp __complete models",
+        "omp __complete sessions"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "acp",
+      "args": "",
+      "zh": "以 ACP（Agent Client Protocol）服务端运行，走 stdio",
+      "tag": "扩展",
+      "examples": [
+        "omp acp"
+      ]
+    },
+    {
+      "name": "agents",
+      "args": "[unpack]",
+      "zh": "导出/管理随包分发的 task agent",
+      "tag": "Agent",
+      "examples": [
+        "omp agents unpack",
+        "omp agents unpack --project --force"
+      ]
+    },
+    {
+      "name": "anonymize",
+      "args": "[SESSION]",
+      "zh": "写出可分享的会话副本：内容打码、元数据保留、路径与字面量替换成一致的假名",
+      "tag": "协作",
+      "examples": [
+        "omp anonymize",
+        "omp anonymize 01a0285c -o ./bug-report"
+      ]
+    },
+    {
+      "name": "auth",
+      "args": "ACTION [FILE]",
+      "zh": "导出或导入已存储的服务商凭据（API key 与 OAuth）为 JSON",
+      "tag": "配置",
+      "examples": [
+        "omp auth export > credentials.json",
+        "omp auth import credentials.json"
+      ]
+    },
+    {
+      "name": "auth-broker",
+      "args": "[serve|token|login|logout|import|migrate|status|list]",
+      "zh": "管理 omp 凭据保管库（auth-broker）",
+      "tag": "配置",
+      "examples": [
+        "omp auth-broker serve",
+        "omp auth-broker token --regenerate",
+        "omp auth-broker list"
+      ]
+    },
+    {
+      "name": "auth-gateway",
+      "args": "[serve|stdio|token|status|check]",
+      "zh": "运行 auth-gateway：由保管库支撑的 HTTP 转发代理，或在 stdio 上收发 JSON 行",
+      "tag": "配置",
+      "examples": [
+        "omp auth-gateway serve",
+        "omp auth-gateway serve --bind=127.0.0.1:4000",
+        "omp auth-gateway status"
+      ]
+    },
+    {
+      "name": "bash",
+      "args": "[ARGS...]",
+      "zh": "使用内置 Shell 引擎运行 Bash 5.3，原样传递参数",
+      "tag": "项目",
+      "examples": [
+        "omp bash",
+        "omp bash -c 'echo hello'"
+      ]
+    },
+    {
+      "name": "bench",
+      "args": "MODELS...",
+      "zh": "基准测试模型：TTFT/预填充对解码吞吐的 p50/p95，覆盖对话、预填充、生成与提示缓存负载",
+      "tag": "模型",
+      "examples": [
+        "omp bench anthropic/claude-opus-4-5 openai/gpt-5.2",
+        "omp bench opus --runs 3",
+        "omp bench opus sonnet --profile generation"
+      ]
+    },
+    {
+      "name": "browser-relay",
+      "args": "install|sync|native-host",
+      "zh": "安装或同步 omp Chrome 扩展；Chrome 启动的原生宿主提供中继",
+      "tag": "扩展",
+      "examples": [
+        "omp browser-relay --help",
+        "omp browser-relay sync"
+      ]
+    },
+    {
+      "name": "cleanse",
+      "args": "[REQUEST]",
+      "zh": "用加权并行子代理检测并修复项目诊断问题",
+      "tag": "诊断",
+      "examples": [
+        "omp cleanse",
+        "omp cleanse \"ts errors\"",
+        "omp cleanse --all"
+      ]
+    },
+    {
+      "name": "clip",
+      "args": "[FILE]",
+      "zh": "把 /record 录制上传到 live.omp.sh 作为公开 clip 并打印链接",
+      "tag": "协作",
+      "examples": [
+        "omp clip",
+        "omp clip -t \"<标题>\" -d \"<描述>\""
+      ]
+    },
+    {
+      "name": "collab",
+      "args": "[list|link] [SELECTOR]",
+      "zh": "列出本地协作会话，或取回指定实例的控制链接（--view 为只读链接）",
+      "tag": "协作",
+      "examples": [
+        "omp collab list",
+        "omp collab link <instanceId|pid> --view"
+      ]
+    },
+    {
+      "name": "commit",
+      "args": "",
+      "zh": "生成提交信息并更新 changelog",
+      "tag": "维护",
+      "examples": [
+        "omp commit",
+        "omp commit --dry-run",
+        "omp commit --push"
+      ]
+    },
+    {
+      "name": "completions",
+      "args": "SHELL",
+      "zh": "打印 shell 补全脚本（bash / zsh / fish）",
+      "tag": "配置",
+      "examples": [
+        "omp completions zsh",
+        "omp completions bash",
+        "omp completions fish"
+      ]
+    },
+    {
+      "name": "compress",
+      "args": "FILES...",
+      "zh": "把文本文件改写成高密度的提示词文体，并报告丢弃了哪些内容",
+      "tag": "上下文",
+      "examples": [
+        "omp compress notes.md -o notes.compressed.md",
+        "omp compress 'src/prompts/**/*.md' -i"
+      ]
+    },
+    {
+      "name": "config",
+      "args": "[list|get|set|reset|path|init-xdg] [KEY] [VALUE]",
+      "zh": "管理配置项：列出、读取、设置、重置、查看路径",
+      "tag": "配置",
+      "examples": [
+        "omp config list",
+        "omp config get <key>",
+        "omp config path",
+        "omp config list --scope global"
+      ]
+    },
+    {
+      "name": "debug",
+      "args": "<profile|report|memory> <pid>",
+      "zh": "从另一终端对运行中的 omp 做 CPU 采样 / 导出报告包 / 收内存统计（SIGUSR2，结果在 ~/.omp/reports，仅限已登记 debug 处理的会话）",
+      "tag": "诊断",
+      "examples": [
+        "omp debug profile <pid>",
+        "omp debug profile <pid> --seconds 3",
+        "omp debug report <pid>",
+        "omp debug memory <pid> --json"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "dry-balance",
+      "args": "[MODEL]",
+      "zh": "用随机 session id 空跑 OAuth 账号均衡，看凭据会落到哪个账号",
+      "tag": "用量",
+      "examples": [
+        "omp dry-balance",
+        "omp dry-balance --count 1000 --concurrency 64"
+      ]
+    },
+    {
+      "name": "find",
+      "args": "[QUERY] [PATH]",
+      "zh": "语义搜索：用自然语言描述行为，返回实现它的文件与行区间",
+      "tag": "项目",
+      "examples": [
+        "omp find \"<行为描述>\"",
+        "omp find \"<行为描述>\" src --hidden"
+      ]
+    },
+    {
+      "name": "gallery",
+      "args": "",
+      "zh": "以确定性的视觉画廊预览工具、输入框与状态栏渲染器",
+      "tag": "维护",
+      "examples": [
+        "omp gallery",
+        "omp gallery --tool <工具名> --plain"
+      ]
+    },
+    {
+      "name": "gc",
+      "args": "",
+      "zh": "运行存储垃圾回收（默认 dry-run，加 --apply 才落盘）",
+      "tag": "维护",
+      "examples": [
+        "omp gc",
+        "omp gc --apply",
+        "omp gc --apply --blobs --archive --wal",
+        "omp gc --compress --apply"
+      ]
+    },
+    {
+      "name": "git",
+      "args": "[REVISION]",
+      "zh": "全屏 git 界面：分栏 diff、暂存侧栏与提交编辑器",
+      "tag": "项目",
+      "examples": [
+        "omp git",
+        "omp git HEAD~2",
+        "omp git -C ~/projects/app"
+      ]
+    },
+    {
+      "name": "grep",
+      "args": "[PATTERN] [PATH]",
+      "zh": "测试 grep 工具：按正则搜索并输出匹配（仅供调试工具用）",
+      "tag": "项目",
+      "examples": [
+        "omp grep \"<正则>\" src",
+        "omp grep TODO src -f"
+      ]
+    },
+    {
+      "name": "grievances",
+      "args": "[list|clean|push]",
+      "zh": "查看、清理或推送工具问题报告（auto-QA grievances）",
+      "tag": "任务",
+      "examples": [
+        "omp grievances",
+        "omp grievances list --tool find",
+        "omp grievances clean --all"
+      ]
+    },
+    {
+      "name": "if-bench",
+      "args": "MODELS...",
+      "zh": "基准测试指令遵循与工作记忆：一条缓存线程上的字符数组操作，外加会移动的指令",
+      "tag": "模型",
+      "examples": [
+        "omp if-bench opus sonnet gpt-5.2",
+        "omp if-bench opus --turns 40 --par 1"
+      ]
+    },
+    {
+      "name": "images",
+      "args": "[status|doctor|probe|purge]",
+      "zh": "检查、诊断、探测与清理图片发布后端",
+      "tag": "上下文",
+      "examples": [
+        "omp images status --json",
+        "omp images doctor",
+        "omp images purge --all --apply"
+      ]
+    },
+    {
+      "name": "install",
+      "args": "TARGETS...",
+      "zh": "安装或链接扩展包（等价于 plugin install / plugin link）",
+      "tag": "维护",
+      "examples": [
+        "omp install <npm 包或本地路径>",
+        "omp install <包名> --scope project"
+      ]
+    },
+    {
+      "name": "join",
+      "args": "LINK",
+      "zh": "加入共享的协作会话（同 /join）",
+      "tag": "协作",
+      "examples": [
+        "omp join \"<协作链接>\""
+      ]
+    },
+    {
+      "name": "launch",
+      "args": "[messages...]",
+      "zh": "omp 根命令（AI 编程助手）：省略子命令时直接启动交互会话，可带初始 prompt 与上游全部 top-level flags",
+      "tag": "核心",
+      "examples": [
+        "omp launch",
+        "omp launch \"<初始 prompt>\"",
+        "omp launch --model opus"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "login",
+      "args": "[PROVIDER]",
+      "zh": "登录模型服务商（终端版的 /login）",
+      "tag": "配置",
+      "examples": [
+        "omp login",
+        "omp login anthropic"
+      ]
+    },
+    {
+      "name": "models",
+      "args": "[ls|find|refresh|<provider>] [PATTERN]",
+      "zh": "列出、搜索、刷新可用模型",
+      "tag": "模型",
+      "examples": [
+        "omp models",
+        "omp models find minimax",
+        "omp models refresh"
+      ]
+    },
+    {
+      "name": "mv",
+      "args": "<source> <destination>",
+      "zh": "移动整个目录及其 OMP 会话历史、提示历史与 recaps；--virtual 只迁历史不动目录",
+      "tag": "维护",
+      "examples": [
+        "omp mv <源目录> <目标目录>",
+        "omp mv --virtual <源目录> <目标目录>"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "play",
+      "args": "[FILE]",
+      "zh": "在终端回放 /record 录制（空格暂停，q 退出）",
+      "tag": "应用",
+      "examples": [
+        "omp play",
+        "omp play <录制文件> -s 2 -i 1"
+      ]
+    },
+    {
+      "name": "plugin",
+      "args": "[install|uninstall|list|link|doctor|features|config|enable|disable|marketplace|discover|upgrade]",
+      "zh": "管理插件：安装、卸载、列出、诊断、特性开关",
+      "tag": "扩展",
+      "examples": [
+        "omp plugin list",
+        "omp plugin doctor",
+        "omp plugin doctor --fix"
+      ]
+    },
+    {
+      "name": "predict",
+      "args": "",
+      "zh": "输入提示词，实时对比各单词补全引擎的 ghost 文本",
+      "tag": "模型",
+      "examples": [
+        "omp predict"
+      ]
+    },
+    {
+      "name": "ps",
+      "args": "[list|info|logs|stop|kill|restart] [NAME]",
+      "zh": "列出与控制守护进程托管的后台进程（日志、停止、杀掉、重启）",
+      "tag": "任务",
+      "examples": [
+        "omp ps",
+        "omp ps --all",
+        "omp ps logs <进程名> --follow",
+        "omp ps stop <进程名>"
+      ]
+    },
+    {
+      "name": "read",
+      "args": "PATH",
+      "zh": "展示 read 工具对某个路径、URL 或内部 URI 会返回什么",
+      "tag": "项目",
+      "examples": [
+        "omp read src/foo.ts",
+        "omp read src/foo.ts:50-100",
+        "omp read omp://"
+      ]
+    },
+    {
+      "name": "render",
+      "args": "[SESSION]",
+      "zh": "用生产环境的 transcript 渲染管线画出整个会话线程（带重绘耗时）",
+      "tag": "应用",
+      "examples": [
+        "omp render",
+        "omp render 01a0285c --plain",
+        "omp render <会话文件> -q -t --repaint 5"
+      ]
+    },
+    {
+      "name": "render-system",
+      "args": "",
+      "zh": "打印当前目录下新会话实际发送的系统提示（设置/技能/规则/上下文文件/扩展与 MCP 工具）",
+      "tag": "诊断",
+      "examples": [
+        "omp render-system",
+        "omp render-system --tool-prompts",
+        "omp render-system -p --model sonnet"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "say",
+      "args": "[TEXT]",
+      "zh": "用本地 TTS 引擎合成并播放文本",
+      "tag": "应用",
+      "examples": [
+        "omp say \"hello world\"",
+        "omp say --file notes.md --speed 1.25"
+      ]
+    },
+    {
+      "name": "search",
+      "args": "[QUERY...]",
+      "zh": "测试联网搜索服务商",
+      "tag": "项目",
+      "examples": [
+        "omp search \"<查询>\"",
+        "omp search \"<查询>\" -l 5 --compact"
+      ]
+    },
+    {
+      "name": "secrets",
+      "args": "[list|add|rm|rename] [name] [new-name]",
+      "zh": "列出、添加、删除或改名加密的命名密钥（值只走隐藏输入或 --stdin，绝不作命令行参数）",
+      "tag": "配置",
+      "examples": [
+        "omp secrets list",
+        "omp secrets add <密钥名>",
+        "omp secrets rm <密钥名>"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "session",
+      "args": "pack|unpack|moved|lease [SOURCE] [OUTPUT]",
+      "zh": "把会话交给另一台机器：打包、解包、标记本地副本已搬走，或查哪些会话正被占用（lease，不抢占）",
+      "tag": "会话",
+      "examples": [
+        "omp session pack <会话文件> /tmp/session.tar",
+        "omp session moved <会话文件> --to cloud",
+        "omp session lease --json -- <会话id>"
+      ]
+    },
+    {
+      "name": "setup",
+      "args": "[python|speech]",
+      "zh": "运行引导配置，或安装可选功能的依赖",
+      "tag": "配置",
+      "examples": [
+        "omp setup",
+        "omp setup --check",
+        "omp setup speech"
+      ]
+    },
+    {
+      "name": "sh",
+      "args": "[ARGS...]",
+      "zh": "使用内置 Shell 引擎运行 POSIX sh，原样传递参数",
+      "tag": "项目",
+      "examples": [
+        "omp sh",
+        "omp sh -c 'echo hello'"
+      ]
+    },
+    {
+      "name": "share",
+      "args": "SESSION",
+      "zh": "通过加密链接分享已保存的会话（同 /share）",
+      "tag": "协作",
+      "examples": [
+        "omp share <会话 id>",
+        "omp share <会话 id> --gist"
+      ]
+    },
+    {
+      "name": "shell",
+      "args": "",
+      "zh": "交互式 shell 控制台",
+      "tag": "项目",
+      "examples": [
+        "omp shell",
+        "omp shell -C <目录>"
+      ]
+    },
+    {
+      "name": "size-bench",
+      "args": "MODELS...",
+      "zh": "用不可压缩的 Wikidata 事实与公开域文本记忆探针估算模型参数量与记忆画像",
+      "tag": "模型",
+      "examples": [
+        "omp size-bench opus sonnet haiku",
+        "omp size-bench opus --json"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "skill",
+      "args": "[publish|version|tag|yank|deprecate|owner|token|import|install|update|uninstall|search|info|list] [TARGETS...]",
+      "zh": "在 Skillshare 注册表（skills.omp.sh）上安装、搜索、发布与管理技能",
+      "tag": "扩展",
+      "examples": [
+        "omp skill search <关键词>",
+        "omp skill install <技能名>",
+        "omp skill list"
+      ]
+    },
+    {
+      "name": "spot",
+      "args": "[PATH|-]",
+      "zh": "热力染色打印文件/stdin 前 1 MiB 并给非空行按 Stencil Spotlight 排名（别名 spotlight）",
+      "tag": "诊断",
+      "examples": [
+        "omp spot src/cli/find-cli.ts",
+        "omp spot --help"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "ssh",
+      "args": "[add|remove|list]",
+      "zh": "管理 SSH 主机配置",
+      "tag": "配置",
+      "examples": [
+        "omp ssh list",
+        "omp ssh add <主机名> --host <地址> --user <用户名>"
+      ]
+    },
+    {
+      "name": "stats",
+      "args": "",
+      "zh": "查看用量统计（可起本地面板或直接输出 JSON/摘要）",
+      "tag": "诊断",
+      "examples": [
+        "omp stats",
+        "omp stats --summary",
+        "omp stats --json"
+      ]
+    },
+    {
+      "name": "stream",
+      "args": "",
+      "zh": "把本机会话屏幕与对话广播到公开直播频道",
+      "tag": "会话",
+      "examples": [
+        "omp stream",
+        "omp stream --title \"<标题>\""
+      ]
+    },
+    {
+      "name": "tiny-models",
+      "args": "[download|list] [MODEL]",
+      "zh": "下载本地小模型（会话标题、记忆、单词补全）",
+      "tag": "模型",
+      "examples": [
+        "omp tiny-models list",
+        "omp tiny-models download smollm"
+      ]
+    },
+    {
+      "name": "token",
+      "args": "PROVIDER",
+      "zh": "取某个服务商的 API key 或 OAuth token",
+      "tag": "用量",
+      "examples": [
+        "omp token anthropic",
+        "omp token github-copilot --raw",
+        "omp token anthropic -l"
+      ]
+    },
+    {
+      "name": "toks",
+      "args": "INPUT...",
+      "zh": "用所有内置离线分词器（OpenAI、Claude、Qwen…）统计文件或文本的 token 数",
+      "tag": "用量",
+      "examples": [
+        "omp toks README.md",
+        "omp toks \"<文本>\" --json"
+      ]
+    },
+    {
+      "name": "ttsr",
+      "args": "[test|list|scan]",
+      "zh": "检查与测试 Time-Traveling Stream Rules（TTSR）",
+      "tag": "任务",
+      "examples": [
+        "omp ttsr list",
+        "omp ttsr test <片段文本>",
+        "omp ttsr scan <目录>"
+      ]
+    },
+    {
+      "name": "update",
+      "args": "",
+      "zh": "检查并安装更新",
+      "tag": "维护",
+      "examples": [
+        "omp update",
+        "omp update --check",
+        "omp update --canary"
+      ]
+    },
+    {
+      "name": "usage",
+      "args": "[invalidate|clients|accounts|reset]",
+      "zh": "查看每个已认证账号的服务商用量限额",
+      "tag": "用量",
+      "examples": [
+        "omp usage",
+        "omp usage --provider anthropic",
+        "omp usage --history --days 7"
+      ]
+    },
+    {
+      "name": "wm-bench",
+      "args": "MODELS...",
+      "zh": "用逐级加长并打乱的韩文/中文名字列表估算模型可靠的工作记忆跨度",
+      "tag": "模型",
+      "examples": [
+        "omp wm-bench opus:off sonnet:off --seed 42",
+        "omp wm-bench opus --start 128 --max 128 --seed 42 --json"
+      ],
+      "since": "19.7.0"
+    },
+    {
+      "name": "worktree",
+      "args": "[list|clear|add] [PATH] [COMMIT]",
+      "zh": "列出或清理托管的 Git 和 ovnfs worktree，或在指定路径新建 Git worktree",
+      "tag": "项目",
+      "examples": [
+        "omp worktree",
+        "omp worktree add <路径> <commit> -b <分支>",
+        "omp worktree clear -n"
+      ]
+    },
+    {
+      "name": "zsh",
+      "args": "[ARGS...]",
+      "zh": "使用内置 Shell 引擎运行 Zsh 5.9，原样传递参数",
+      "tag": "项目",
+      "examples": [
+        "omp zsh",
+        "omp zsh -c 'echo hello'"
+      ]
+    }
+  ],
+  "pinned": [
+    "compact",
+    "plan",
+    "model",
+    "context",
+    "effort",
+    "resume",
+    "new",
+    "todo"
+  ],
+  "learningPaths": [
+    {
+      "id": "first-hour",
+      "title": "第一小时：把日常操作跑一遍",
+      "goal": "能独立开会话、看上下文、切模型、压缩、退出，不被基础操作绊住。",
+      "steps": [
+        {
+          "cmd": "new",
+          "why": "每个任务一个新会话，旧上下文不会污染判断。",
+          "tryIt": "/new"
+        },
+        {
+          "cmd": "context",
+          "why": "随时知道上下文用了多少，是后面所有优化的前提。",
+          "tryIt": "/context"
+        },
+        {
+          "cmd": "model",
+          "why": "先看清当前用的是什么模型，再谈换不换。",
+          "tryIt": "/model"
+        },
+        {
+          "cmd": "compact",
+          "why": "上下文过半时主动压缩，比等到爆掉再救便宜得多。",
+          "tryIt": "/compact 保留接口签名和失败原因"
+        },
+        {
+          "cmd": "hotkeys",
+          "why": "键盘操作比敲斜杠命令快一个量级。",
+          "tryIt": "/hotkeys"
+        },
+        {
+          "cmd": "exit",
+          "why": "会话会被保存；下次用 /resume 接着聊。",
+          "tryIt": "/exit"
+        }
+      ]
+    },
+    {
+      "id": "context-budget",
+      "title": "上下文预算：什么时候压、压什么",
+      "goal": "在长会话里稳定推进，不因遗忘早期内容而返工，也不浪费 token。",
+      "after": "first-hour",
+      "steps": [
+        {
+          "cmd": "context",
+          "why": "先量：看是工具结果占大头还是对话本身占大头。",
+          "tryIt": "/context"
+        },
+        {
+          "cmd": "shake",
+          "why": "工具结果是最没营养的部分，先丢它代价最小。",
+          "tryIt": "/shake elide"
+        },
+        {
+          "cmd": "compact",
+          "why": "丢完还是高，再压缩；把不能丢的要点写进参数。",
+          "tryIt": "/compact 保留迁移步骤与回滚方案"
+        },
+        {
+          "cmd": "handoff",
+          "why": "要换会话或换人接手时，先让 omp 写交接摘要再压缩。",
+          "tryIt": "/handoff 保留未完成的改动清单"
+        },
+        {
+          "cmd": "clear",
+          "why": "任务彻底结束时清空，比带着旧结论开新任务更干净。",
+          "tryIt": "/clear"
+        }
+      ]
+    },
+    {
+      "id": "model-cost",
+      "title": "模型与成本：按任务选档",
+      "goal": "知道什么任务该用哪个模型/档位，并能在会话中途切换而不丢上下文。",
+      "after": "first-hour",
+      "steps": [
+        {
+          "cmd": "modelpreset",
+          "why": "把「常用组合」存成预设，之后一键切换。",
+          "tryIt": "/modelpreset save 日常"
+        },
+        {
+          "cmd": "effort",
+          "why": "同一个模型，推理档位不同，质量和花费差很多。",
+          "tryIt": "/effort low"
+        },
+        {
+          "cmd": "switch",
+          "why": "会话中途换模型，支持 @角色 与 :档位。",
+          "tryIt": "/switch @slow:high"
+        },
+        {
+          "cmd": "fast",
+          "why": "赶时间时切极速档，代价是更贵。",
+          "tryIt": "/fast status"
+        },
+        {
+          "cmd": "slow",
+          "why": "批量、不着急的活切慢速档，省钱。",
+          "tryIt": "/slow status"
+        },
+        {
+          "cmd": "usage",
+          "why": "看各账号限额还剩多少，避免撞额度。",
+          "tryIt": "/usage"
+        },
+        {
+          "cmd": "prewalk",
+          "why": "规划阶段用贵模型、动手时切便宜模型，一次性交接。",
+          "tryIt": "/prewalk"
+        }
+      ]
+    },
+    {
+      "id": "parallel-agents",
+      "title": "多 agent：把活分出去",
+      "goal": "能让 omp 并行干活、看得见谁在干什么、随时叫停。",
+      "after": "context-budget",
+      "steps": [
+        {
+          "cmd": "agents",
+          "why": "先看清有哪些内置 agent 和它们各自用什么模型。",
+          "tryIt": "/agents"
+        },
+        {
+          "cmd": "plan",
+          "why": "并行前必须有清晰计划，否则子代理各做各的。",
+          "tryIt": "/plan <任务目标>"
+        },
+        {
+          "cmd": "tan",
+          "why": "把互不相关的旁支任务丢到后台，主线继续。",
+          "tryIt": "/tan <旁支任务描述>"
+        },
+        {
+          "cmd": "jobs",
+          "why": "看后台任务跑到哪、有没有失败。",
+          "tryIt": "/jobs"
+        },
+        {
+          "cmd": "hub",
+          "why": "实时总览所有 agent 的状态。",
+          "tryIt": "/hub"
+        },
+        {
+          "cmd": "pause",
+          "why": "发现方向错了先冻结全部 agent，比逐个杀快。",
+          "tryIt": "/pause"
+        }
+      ]
+    },
+    {
+      "id": "workspace-git",
+      "title": "工作区与 git：安全改代码",
+      "goal": "能在隔离 worktree 里试改动、随时回退、把结果放进 git。",
+      "after": "first-hour",
+      "steps": [
+        {
+          "cmd": "dirs",
+          "why": "先确认会话能碰到哪些目录，避免改到范围外。",
+          "tryIt": "/dirs"
+        },
+        {
+          "cmd": "wt",
+          "why": "有风险的改动搬进新 worktree，主工作区不受影响。",
+          "tryIt": "/wt <分支名>"
+        },
+        {
+          "cmd": "git",
+          "why": "用可视化界面看 diff、暂存、写提交信息。",
+          "tryIt": "/git"
+        },
+        {
+          "cmd": "branch",
+          "why": "对话走偏时回退到某条消息，原路径留作分支。",
+          "tryIt": "/branch"
+        },
+        {
+          "cmd": "cleanse",
+          "why": "提交前并行跑诊断与测试，把低级错误挡在提交前。",
+          "tryIt": "/cleanse"
+        }
+      ]
+    },
+    {
+      "id": "shared-handoff",
+      "title": "交接与协作：把会话交给别人或另一台机器",
+      "goal": "能把会话交接给他人或在不同机器上继续协作。",
+      "after": "context-budget",
+      "steps": [
+        {
+          "cmd": "handoff",
+          "why": "先写好交接摘要，接手方不用重读全文。",
+          "tryIt": "/handoff 保留未完成的改动清单"
+        },
+        {
+          "cmd": "export",
+          "why": "把会话导成 HTML，便于归档或贴给别人。",
+          "tryIt": "/export <输出路径>"
+        },
+        {
+          "cmd": "share",
+          "why": "生成加密链接分享会话（链接可访问，注意内容）。",
+          "tryIt": "/share"
+        },
+        {
+          "cmd": "collab",
+          "why": "需要实时一起看同一会话时才用中继协作。",
+          "tryIt": "/collab start"
+        }
+      ]
+    }
+  ],
+  "combos": [
+    {
+      "id": "context-full",
+      "title": "上下文快满了",
+      "when": "会话开得太久、/context 显示占用偏高，或模型开始遗忘早期内容时。",
+      "steps": [
+        {
+          "cmd": "/context",
+          "note": "先看占用明细，确认接近上限。"
+        },
+        {
+          "cmd": "/shake elide",
+          "note": "先丢掉工具结果等臃肿内容，代价最低。"
+        },
+        {
+          "cmd": "/compact",
+          "note": "再压缩上下文；有要保留的重点就写成 /compact <重点>。"
+        },
+        {
+          "cmd": "/context",
+          "note": "复查占用是否降下来。"
+        }
+      ]
+    },
+    {
+      "id": "fresh-start",
+      "title": "开新任务的稳妥开局",
+      "when": "接手一个新任务，想从干净会话开始、先把范围说清楚。",
+      "steps": [
+        {
+          "cmd": "/new",
+          "note": "开新会话，避免旧上下文干扰。"
+        },
+        {
+          "cmd": "/add-dir <项目路径>",
+          "note": "需要多目录时补上工作目录。"
+        },
+        {
+          "cmd": "/plan <任务目标>",
+          "note": "先让 agent 规划再动手。"
+        }
+      ]
+    },
+    {
+      "id": "plan-first",
+      "title": "复杂任务先计划再执行",
+      "when": "改动牵扯面大、方案不唯一，不想让 agent 直接边想边改。",
+      "steps": [
+        {
+          "cmd": "/plan <任务目标>",
+          "note": "进入计划模式，先出方案。"
+        },
+        {
+          "cmd": "/plan-review",
+          "note": "重新打开最新计划的评审面板（仅计划模式）。"
+        },
+        {
+          "cmd": "/effort high",
+          "note": "进入执行前抬高推理强度（可按需改档位）。"
+        }
+      ]
+    },
+    {
+      "id": "rewind",
+      "title": "想回退或试另一条思路",
+      "when": "当前这条路走歪了，想回到之前的节点换个做法，又不想丢掉原路径。",
+      "steps": [
+        {
+          "cmd": "/tree",
+          "note": "浏览会话树，找到要回到的节点。"
+        },
+        {
+          "cmd": "/branch",
+          "note": "回退到该消息，原路径保留为分支，随时能切回。"
+        },
+        {
+          "cmd": "/fork pane",
+          "note": "想并行试两条思路时，把当前会话分叉到新终端面板。"
+        }
+      ]
+    },
+    {
+      "id": "vibe",
+      "title": "并行多路开发",
+      "when": "任务能拆成几条互不依赖的支线，想同时推进。",
+      "steps": [
+        {
+          "cmd": "/vibe <总目标>",
+          "note": "进入 vibe 模式，主会话只做指挥与验收。"
+        },
+        {
+          "cmd": "/hub",
+          "note": "打开实时 agent 总览，随时看各路进度。"
+        },
+        {
+          "cmd": "/jobs full",
+          "note": "查看后台异步任务的完整命令行。"
+        }
+      ]
+    },
+    {
+      "id": "usage-model",
+      "title": "看用量、限额，再决定模型",
+      "when": "怀疑额度快用完、响应变慢，或想换成更省钱/更强的模型。",
+      "steps": [
+        {
+          "cmd": "/usage",
+          "note": "看各服务商用量与限额。"
+        },
+        {
+          "cmd": "/switch <模型>",
+          "note": "模糊切换模型，支持 @角色与 :档位。"
+        },
+        {
+          "cmd": "/effort <档位>",
+          "note": "按任务难度调整推理强度。"
+        }
+      ]
+    },
+    {
+      "id": "diagnose",
+      "title": "排查问题、看日志",
+      "when": "行为不符合预期：想看后台在跑什么、这一轮的链路和工具调用。",
+      "steps": [
+        {
+          "cmd": "/jobs full",
+          "note": "先确认后台任务与完整命令行。"
+        },
+        {
+          "cmd": "/trace",
+          "note": "在统计面板打开本会话链路。"
+        },
+        {
+          "cmd": "/debug",
+          "note": "打开调试工具选择器逐个看。"
+        },
+        {
+          "cmd": "/cleanse",
+          "note": "怀疑是项目诊断问题就并行检测一遍并修复。"
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "整理收尾与提交",
+      "when": "一轮开发做完，准备清理诊断问题并提交。",
+      "steps": [
+        {
+          "cmd": "/todo",
+          "note": "先看待办是否都已收口。"
+        },
+        {
+          "cmd": "/cleanse",
+          "note": "并行检测并修复项目诊断问题。"
+        },
+        {
+          "cmd": "/git",
+          "note": "打开可视化 git 界面，检查改动并提交。"
+        }
+      ]
+    },
+    {
+      "id": "handoff-out",
+      "title": "把工作交接出去",
+      "when": "要换会话继续、或把成果发给别人时。",
+      "steps": [
+        {
+          "cmd": "/handoff <要保留的要点>",
+          "note": "在后台生成交接摘要并原地压缩，供新会话接着干。"
+        },
+        {
+          "cmd": "/dump all",
+          "note": "打包完整记录（含子 agent）留档。"
+        },
+        {
+          "cmd": "/share",
+          "note": "需要发给别人时，生成加密链接分享会话。"
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "title": "让 omp 自主推进一个目标",
+      "when": "目标明确、验收标准清楚，想让它自己一轮轮推。",
+      "steps": [
+        {
+          "cmd": "/goal set <目标>",
+          "note": "设定目标，进入目标模式自主推进。"
+        },
+        {
+          "cmd": "/goal budget <N|off>",
+          "note": "设 token 预算防跑飞：把 N 换成 token 数，或写 off 关闭。"
+        },
+        {
+          "cmd": "/goal show",
+          "note": "随时查看目标详情与进度。"
+        },
+        {
+          "cmd": "/goal drop",
+          "note": "不需要了随时放弃目标。"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "记忆库维护",
+      "when": "memory.backend 为 mnemopi 时，想确认 omp 记住了什么、看统计与诊断（其它后端部分子命令不可用）。",
+      "steps": [
+        {
+          "cmd": "/memory view",
+          "note": "看当前注入的长期记忆。"
+        },
+        {
+          "cmd": "/memory stats",
+          "note": "看记忆库统计：各 bank 的条目、triple 数与最后写入时间。"
+        },
+        {
+          "cmd": "/memory diagnose",
+          "note": "跑一遍后端诊断，有问题会列出来。"
+        },
+        {
+          "cmd": "/memory enqueue",
+          "note": "强制合并一次：保留当前会话并 sleep（只合并 12 小时以上的条目）。"
+        }
+      ]
+    },
+    {
+      "id": "mcp-setup",
+      "title": "给会话接入 MCP 服务",
+      "when": "想让 agent 用上外部工具（搜索、数据库、浏览器等）时，先把 MCP 服务接进来再开工。",
+      "steps": [
+        {
+          "cmd": "/mcp add <服务名>",
+          "note": "新增 MCP 服务：只给名称会进交互向导；也可照参数模板补 --url <地址>，或把本地启动命令接在 -- 后面。"
+        },
+        {
+          "cmd": "/mcp test <服务名>",
+          "note": "测试新服务是否连得通。"
+        },
+        {
+          "cmd": "/mcp list",
+          "note": "确认服务已在列表中并处于启用状态。"
+        }
+      ]
+    }
+  ],
+  "advanced": [
+    {
+      "id": "goal-budget",
+      "title": "给长任务设目标和预算",
+      "level": "高阶",
+      "when": "目标明确但路径很长，想让 omp 自己一轮轮推进、又怕它跑飞烧额度时。",
+      "steps": [
+        {
+          "cmd": "/goal set <目标描述>",
+          "note": "先把目标定下来，进入目标模式自主推进。"
+        },
+        {
+          "cmd": "/goal budget <N|off>",
+          "note": "给这轮设一个 token 预算，超了就停，不会无限跑下去。"
+        },
+        {
+          "cmd": "/goal show",
+          "note": "随时查看目标详情与当前进度，确认方向没歪。"
+        },
+        {
+          "cmd": "/usage",
+          "note": "顺手看一眼各服务商的额度还剩多少。"
+        }
+      ],
+      "tip": "先设预算再放手：把 N 换成你能接受的 token 数，写 off 才是关闭预算。"
+    },
+    {
+      "id": "vibe-parallel",
+      "title": "并行派活：主会话只当指挥",
+      "level": "高阶",
+      "when": "任务能拆成几条互不依赖的支线，想同时推进、主会话只负责派活和验收时。",
+      "steps": [
+        {
+          "cmd": "/plan <任务拆分>",
+          "note": "先计划再执行：把总目标拆成几条清楚、无重叠的支线。"
+        },
+        {
+          "cmd": "/vibe <总目标>",
+          "note": "进入 vibe 模式，主会话只做只读指挥，活派给常驻工作会话并行干。"
+        },
+        {
+          "cmd": "/hub",
+          "note": "打开实时 agent 总览，随时看各路跑到哪了。"
+        },
+        {
+          "cmd": "/jobs full",
+          "note": "查看后台任务的完整命令行，卡住的先定位再处理。"
+        },
+        {
+          "cmd": "/pause",
+          "note": "发现集体跑偏时一键冻结全部 agent，先停住再纠偏。"
+        }
+      ],
+      "tip": "vibe 会拉起常驻工作会话并行干活，同样消耗额度与并发槽位，支线别拆太多。"
+    },
+    {
+      "id": "prewalk-handover",
+      "title": "规划用贵模型，动手切便宜模型",
+      "level": "高阶",
+      "when": "方案值得用强模型想清楚、具体执行又重复费钱，想让执行阶段自动交接给便宜模型时。",
+      "steps": [
+        {
+          "cmd": "/plan <任务目标>",
+          "note": "先进入计划模式，用当前（贵）模型把方案想透。"
+        },
+        {
+          "cmd": "/prewalk <provider/model>",
+          "note": "预约一次性交接：到第一次改代码时自动切到指定执行模型继续。"
+        },
+        {
+          "cmd": "/effort <档位>",
+          "note": "按任务难度再确认执行档位（可按需改档位）。"
+        }
+      ],
+      "tip": "先计划再执行、再交接：贵模型只管想明白，重复活交给便宜模型，能省下不少额度。"
+    },
+    {
+      "id": "modelpreset-switch",
+      "title": "存几套模型打法，一键切换",
+      "level": "高阶",
+      "when": "经常在「认真档」和「省钱档」之间来回切，每次手动换模型加档位很麻烦时。",
+      "steps": [
+        {
+          "cmd": "/modelpreset save <预设名>",
+          "note": "把当前的角色模型加推理档位组合存成一个预设。"
+        },
+        {
+          "cmd": "/switch @slow:high",
+          "note": "临时想压强度时，也可以一行切到指定角色与档位（如 @slow:high）。"
+        },
+        {
+          "cmd": "/modelpreset switch <预设名>",
+          "note": "之后一键切回存好的整套组合，不用逐项重设。"
+        },
+        {
+          "cmd": "/usage",
+          "note": "切换前先看额度，省钱档和认真档的账目分开看更清楚。"
+        }
+      ],
+      "tip": "简单批量活切到省钱档（slow 方向），关键改动再切回认真档，钱花在刀刃上。"
+    },
+    {
+      "id": "advisor-review",
+      "title": "关键改动请评审官盯一遍",
+      "level": "高阶",
+      "when": "对模型输出不太放心，尤其是关键改动前，想让每轮都有个复核意见时。",
+      "steps": [
+        {
+          "cmd": "/advisor on",
+          "note": "打开评审官，之后每轮给出复核意见。"
+        },
+        {
+          "cmd": "/advisor status",
+          "note": "确认评审官当前是开着的，别以为开成功了其实没开。"
+        },
+        {
+          "cmd": "/cleanse",
+          "note": "关键改动落地前先并行检测并修复项目诊断问题。"
+        },
+        {
+          "cmd": "/advisor off",
+          "note": "收尾后关掉评审官，避免后续每轮都多花一轮复核。"
+        }
+      ],
+      "tip": "评审官是质量保险不是常驻开关：关键改动前打开，没看懂它的意见就别急着提交。"
+    },
+    {
+      "id": "memory-health",
+      "title": "记忆库体检：记住了什么、有没有坏",
+      "level": "高阶",
+      "when": "怀疑 omp 记不住或记错了长期信息，想看清记了什么、统计是否正常时。",
+      "steps": [
+        {
+          "cmd": "/memory view",
+          "note": "先看当前注入的长期记忆，到底记了哪些内容。"
+        },
+        {
+          "cmd": "/memory stats",
+          "note": "看记忆库统计：各 bank 的条目、triple 数与最后写入时间。"
+        },
+        {
+          "cmd": "/memory diagnose",
+          "note": "跑一遍后端诊断，有问题会直接列出来。"
+        },
+        {
+          "cmd": "/memory enqueue",
+          "note": "需要时强制合并一次，让当前会话内容沉淀进记忆库。"
+        }
+      ],
+      "tip": "别随便用 /memory clear：mnemopi 后端下它会删除整个记忆库且不可撤销，体检先从看开始。"
+    },
+    {
+      "id": "mcp-connect",
+      "title": "接外部工具：先接通再开工",
+      "level": "高阶",
+      "when": "想让 agent 用上外部工具（搜索、数据库、浏览器等），先把 MCP 服务接进来并测通时。",
+      "steps": [
+        {
+          "cmd": "/mcp add <服务名>",
+          "note": "新增 MCP 服务：只给名称会进交互向导，也可以照参数模板补齐。"
+        },
+        {
+          "cmd": "/mcp test <服务名>",
+          "note": "接入后先测一次，确认真的连得通、不是假上线。"
+        },
+        {
+          "cmd": "/mcp list",
+          "note": "列出已配置服务并确认处于启用状态，再正式开工。"
+        }
+      ],
+      "tip": "外部服务只接可信来源；/mcp remove 会删掉配置要重新配，别拿生产服务练手。"
+    },
+    {
+      "id": "collab-share-live",
+      "title": "拉人实时一起看，结束及时收摊",
+      "level": "高阶",
+      "when": "需要别人实时看你操作、一起排查问题（比如结对看线上故障），或临时把会话开给同事看时。",
+      "steps": [
+        {
+          "cmd": "/collab start",
+          "note": "开始共享当前会话，对方可以实时看到你的操作过程。"
+        },
+        {
+          "cmd": "/collab status",
+          "note": "确认共享还在不在、当前什么状态。"
+        },
+        {
+          "cmd": "/collab stop",
+          "note": "协作结束立刻停止共享，别让会话一直对外开着。"
+        }
+      ],
+      "tip": "共享期间对方能实时看到会话内容（含终端输出），敏感信息先清场，结束记得 stop。"
+    }
+  ]
+}

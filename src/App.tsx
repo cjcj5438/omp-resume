@@ -7,6 +7,7 @@ import { Ico } from "./components/ui";
 import {
   checkOmpUpdate,
   deleteSessions,
+  getCheatsheetRemote,
   getMeta,
   getBuildInfo,
   getOmpVersion,
@@ -14,6 +15,9 @@ import {
   normalizeError,
   openInIterm,
 } from "./api";
+import { remoteToCheatSheet } from "./cheatsheetRemote";
+import type { CheatSheetData } from "./components/CheatSheetView";
+import type { OmpCommandDetail } from "./ompCommandDetails";
 import type {
   AppError,
   DeleteResult,
@@ -91,6 +95,31 @@ function App() {
   const [superagentTarget, setSuperagentTarget] = useState<{ id: string; seq: number } | null>(null);
   const [deleteTargets, setDeleteTargets] = useState<DeleteTarget[] | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  // 速查表远程数据（CONTRACT §27）：App 级只拉一次（force=false 优先缓存），切页不重复拉；
+  // CheatSheetView 按需挂载（非 keep-alive），状态留在 App 层，手动刷新走 force=true。
+  const [cheatsheetData, setCheatsheetData] = useState<CheatSheetData | undefined>(undefined);
+  const [cheatsheetDetails, setCheatsheetDetails] = useState<Record<string, OmpCommandDetail> | undefined>(undefined);
+  const [cheatsheetLabel, setCheatsheetLabel] = useState<string | undefined>(undefined);
+  const cheatsheetLoadedRef = useRef(false);
+  const applyCheatsheetRemote = useCallback(
+    (forceRefresh: boolean) =>
+      getCheatsheetRemote(forceRefresh)
+        .then((result) => {
+          const converted = remoteToCheatSheet(result);
+          setCheatsheetData(converted.data);
+          setCheatsheetDetails(converted.details);
+          setCheatsheetLabel(converted.sourceLabel);
+        })
+        .catch(() => {
+          // 后端基本不报错；传输层失败时保持内置兜底，不打断页面。
+        }),
+    [],
+  );
+  const ensureCheatsheetRemote = useCallback(() => {
+    if (cheatsheetLoadedRef.current) return;
+    cheatsheetLoadedRef.current = true;
+    void applyCheatsheetRemote(false);
+  }, [applyCheatsheetRemote]);
   // 路由栈：栈顶是当前路由；配置类路由切换时常驻组件不卸载。
   const [history, setHistory] = useState<Route[]>(["sessions"]);
   const route = history[history.length - 1];
@@ -603,6 +632,11 @@ function App() {
     }
   }, [addToast, appVersion, update]);
 
+  // 速查表远程数据：首次进入速查表页时拉一次（force=false 优先缓存），切页回来不重复拉。
+  useEffect(() => {
+    if (route === "cheatsheet") ensureCheatsheetRemote();
+  }, [route, ensureCheatsheetRemote]);
+
   // 托盘「设置 ▸ 检查更新…」：Rust 拉起主窗口后发事件，这里走与侧栏按钮相同的流程。
   const checkAppRef = useRef(handleCheckApp);
   checkAppRef.current = handleCheckApp;
@@ -792,7 +826,15 @@ function App() {
       />
     );
   } else if (route === "cheatsheet") {
-    page = <CheatSheetView installedVersion={ompVersion} />;
+    page = (
+      <CheatSheetView
+        installedVersion={ompVersion}
+        data={cheatsheetData}
+        details={cheatsheetDetails}
+        sourceLabel={cheatsheetLabel}
+        onRefreshRemote={() => void applyCheatsheetRemote(true)}
+      />
+    );
   } else if (route === "settings") {
     page = (
       <SettingsView

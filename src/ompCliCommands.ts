@@ -1,9 +1,9 @@
 /**
  * omp 终端子命令速查数据（手写静态表，单一分组、按 name 字母序）。
  *
- * 基准：上游 v19.1.1 的 `omp --help` COMMANDS 清单（不含顶层 flags）。
- * https://github.com/can1357/oh-my-pi/blob/v19.1.1/packages/coding-agent/src/cli-commands.ts
- * 说明对照同一标签的 `packages/coding-agent/src/cli/command-help.ts`。
+ * 基准：上游 v19.7.0 的 `cli-commands.ts` 注册表（63 个子命令，含隐藏的 launch 与 __complete）。
+ * https://github.com/can1357/oh-my-pi/blob/v19.7.0/packages/coding-agent/src/cli-commands.ts
+ * 说明对照同一标签的 `packages/coding-agent/src/cli/command-help.ts` 及各 `commands/*.ts` 的 args/flags/examples。
  * 复核方法：
  * 1. `omp --help` 的 COMMANDS 段落给出全部子命令与一行英文说明；
  * 2. 逐条 `omp <name> --help` 核对参数与 flag，示例只用那里真实出现的形式；
@@ -24,9 +24,19 @@ export interface OmpCliCommand {
   tag: string;
   /** 可直接粘贴的示例；每条都以 `omp ` 开头，且参数在该子命令的 `--help` 里真实存在。 */
   examples: string[];
+  /** 本子命令首次出现的 omp 版本（如 "19.7.0"）；既有命令不填，不编造引入版本。未来 cheatsheet.json 同字段兼容。 */
+  since?: string;
 }
 
 export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
+  {
+    name: "__complete",
+    args: "<models|sessions> [-- <prefix>]",
+    zh: "给 shell 补全用的内部命令：输出模型/会话候选（value<TAB>说明），日常不用手敲",
+    tag: "配置",
+    examples: ["omp __complete models", "omp __complete sessions"],
+    since: "19.7.0",
+  },
   {
     name: "acp",
     args: "",
@@ -144,6 +154,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     examples: ["omp config list", "omp config get <key>", "omp config path", "omp config list --scope global"],
   },
   {
+    name: "debug",
+    args: "<profile|report|memory> <pid>",
+    zh: "从另一终端对运行中的 omp 做 CPU 采样 / 导出报告包 / 收内存统计（SIGUSR2，结果在 ~/.omp/reports，仅限已登记 debug 处理的会话）",
+    tag: "诊断",
+    examples: ["omp debug profile <pid>", "omp debug profile <pid> --seconds 3", "omp debug report <pid>", "omp debug memory <pid> --json"],
+    since: "19.7.0",
+  },
+  {
     name: "dry-balance",
     args: "[MODEL]",
     zh: "用随机 session id 空跑 OAuth 账号均衡，看凭据会落到哪个账号",
@@ -221,6 +239,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     examples: ["omp join \"<协作链接>\""],
   },
   {
+    name: "launch",
+    args: "[messages...]",
+    zh: "omp 根命令（AI 编程助手）：省略子命令时直接启动交互会话，可带初始 prompt 与上游全部 top-level flags",
+    tag: "核心",
+    examples: ["omp launch", "omp launch \"<初始 prompt>\"", "omp launch --model opus"],
+    since: "19.7.0",
+  },
+  {
     name: "login",
     args: "[PROVIDER]",
     zh: "登录模型服务商（终端版的 /login）",
@@ -233,6 +259,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     zh: "列出、搜索、刷新可用模型",
     tag: "模型",
     examples: ["omp models", "omp models find minimax", "omp models refresh"],
+  },
+  {
+    name: "mv",
+    args: "<source> <destination>",
+    zh: "移动整个目录及其 OMP 会话历史、提示历史与 recaps；--virtual 只迁历史不动目录",
+    tag: "维护",
+    examples: ["omp mv <源目录> <目标目录>", "omp mv --virtual <源目录> <目标目录>"],
+    since: "19.7.0",
   },
   {
     name: "play",
@@ -277,6 +311,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     examples: ["omp render", "omp render 01a0285c --plain", "omp render <会话文件> -q -t --repaint 5"],
   },
   {
+    name: "render-system",
+    args: "",
+    zh: "打印当前目录下新会话实际发送的系统提示（设置/技能/规则/上下文文件/扩展与 MCP 工具）",
+    tag: "诊断",
+    examples: ["omp render-system", "omp render-system --tool-prompts", "omp render-system -p --model sonnet"],
+    since: "19.7.0",
+  },
+  {
     name: "say",
     args: "[TEXT]",
     zh: "用本地 TTS 引擎合成并播放文本",
@@ -289,6 +331,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     zh: "测试联网搜索服务商",
     tag: "项目",
     examples: ["omp search \"<查询>\"", "omp search \"<查询>\" -l 5 --compact"],
+  },
+  {
+    name: "secrets",
+    args: "[list|add|rm|rename] [name] [new-name]",
+    zh: "列出、添加、删除或改名加密的命名密钥（值只走隐藏输入或 --stdin，绝不作命令行参数）",
+    tag: "配置",
+    examples: ["omp secrets list", "omp secrets add <密钥名>", "omp secrets rm <密钥名>"],
+    since: "19.7.0",
   },
   {
     name: "session",
@@ -330,11 +380,27 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     examples: ["omp shell", "omp shell -C <目录>"],
   },
   {
+    name: "size-bench",
+    args: "MODELS...",
+    zh: "用不可压缩的 Wikidata 事实与公开域文本记忆探针估算模型参数量与记忆画像",
+    tag: "模型",
+    examples: ["omp size-bench opus sonnet haiku", "omp size-bench opus --json"],
+    since: "19.7.0",
+  },
+  {
     name: "skill",
     args: "[publish|version|tag|yank|deprecate|owner|token|import|install|update|uninstall|search|info|list] [TARGETS...]",
     zh: "在 Skillshare 注册表（skills.omp.sh）上安装、搜索、发布与管理技能",
     tag: "扩展",
     examples: ["omp skill search <关键词>", "omp skill install <技能名>", "omp skill list"],
+  },
+  {
+    name: "spot",
+    args: "[PATH|-]",
+    zh: "热力染色打印文件/stdin 前 1 MiB 并给非空行按 Stencil Spotlight 排名（别名 spotlight）",
+    tag: "诊断",
+    examples: ["omp spot src/cli/find-cli.ts", "omp spot --help"],
+    since: "19.7.0",
   },
   {
     name: "ssh",
@@ -398,6 +464,14 @@ export const OMP_CLI_COMMANDS: OmpCliCommand[] = [
     zh: "查看每个已认证账号的服务商用量限额",
     tag: "用量",
     examples: ["omp usage", "omp usage --provider anthropic", "omp usage --history --days 7"],
+  },
+  {
+    name: "wm-bench",
+    args: "MODELS...",
+    zh: "用逐级加长并打乱的韩文/中文名字列表估算模型可靠的工作记忆跨度",
+    tag: "模型",
+    examples: ["omp wm-bench opus:off sonnet:off --seed 42", "omp wm-bench opus --start 128 --max 128 --seed 42 --json"],
+    since: "19.7.0",
   },
   {
     name: "worktree",

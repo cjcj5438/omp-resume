@@ -3,6 +3,10 @@
  * 命名：JSON 侧一律 camelCase；语义规则见 `docs/CONTRACT.md`。
  */
 
+import type { LearningPath } from "./ompLearningPaths";
+import type { OmpCombo } from "./ompCombos";
+import type { OmpAdvanced } from "./ompAdvanced";
+
 export type ErrorCode =
   | "IN_USE"
   | "PROBE_FAILED"
@@ -1042,4 +1046,48 @@ export interface SuperagentSessionItem {
   title: string;
   sessionFile: string | null;
   state: "absent" | "starting" | "running" | "settling" | "idle";
+}
+
+// 速查表远程数据（CONTRACT §27 / §4.82）：与 Rust `CheatSheetRemoteResult` 对应。
+
+/** 远程速查表 payload 的一条斜杠命令（`cheatsheet.json` 原样形状；前端再做宽松二次校验）。 */
+export interface CheatSheetPayloadCommand {
+  name: string;
+  aliases: string[];
+  args: string;
+  zh: string;
+  tag: string;
+  examples: string[];
+  since?: string;
+}
+
+/** 远程速查表 payload（Rust 校验通过后原文透传；字段容错见 `src/cheatsheetRemote.ts`）。 */
+export interface CheatSheetPayload {
+  schema: number;
+  ompVersion: string;
+  generatedAt: string;
+  slashGroups: { group: string; commands: CheatSheetPayloadCommand[] }[];
+  details?: Record<
+    string,
+    {
+      when?: string;
+      cautions?: string[];
+      params?: { token: string; zh: string }[];
+      related?: string[];
+    }
+  >;
+  cliCommands: CheatSheetPayloadCommand[];
+  pinned: string[];
+  learningPaths: LearningPath[];
+  combos: OmpCombo[];
+  advanced: OmpAdvanced[];
+}
+
+/** `get_cheatsheet_remote` 返回；`builtin` 时 `payload` 为 null（前端用内置数据）。 */
+export interface CheatSheetRemoteResult {
+  source: "remote" | "cache" | "builtin";
+  verified: boolean;
+  payload: CheatSheetPayload | null;
+  /** 中文提示：失败原因 / 未验签说明等；无则 null。 */
+  note: string | null;
 }

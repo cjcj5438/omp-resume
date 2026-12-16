@@ -13,7 +13,7 @@
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { Channel } from "@tauri-apps/api/core";
 import { deepEqual } from "../modelConfig";
-import type { AgentDefinition, AgentDetail, AppError, BenchRound, CleanupCandidate, CleanupReason, CreateAgentDefinitionResult, MarketplaceSummary, MetaSnapshot, ModelConfig, ModelInfo, ModelPerf, ModelSpec, ModelSpecPatch, ModelSpecsResult, ModelSpecUpdateResult, OmpOpResult, PluginSummary, PluginUpgradeChange, SessionMeta, SessionMetaInput, SkillSummary, SuperagentStatus } from "../types";
+import type { AgentDefinition, AgentDetail, AppError, BenchRound, CheatSheetRemoteResult, CleanupCandidate, CleanupReason, CreateAgentDefinitionResult, MarketplaceSummary, MetaSnapshot, ModelConfig, ModelInfo, ModelPerf, ModelSpec, ModelSpecPatch, ModelSpecsResult, ModelSpecUpdateResult, OmpOpResult, PluginSummary, PluginUpgradeChange, SessionMeta, SessionMetaInput, SkillSummary, SuperagentStatus } from "../types";
 import type { ModelPreset, ModelPresetSnapshot, ModelPresetsState } from "../types";
 import type { McpFileInfo, McpListResult, McpScope, McpServer, McpTransport } from "../types";
 import type { PromptHistoryEntry } from "../types";
@@ -1751,6 +1751,15 @@ export async function installMockBackend(): Promise<MockHandle> {
           throw err("INVALID_INPUT", "lines 须为 1..=2000 的整数");
         }
         return ["mock log line"];
+      }
+      case "get_cheatsheet_remote": {
+        const result: CheatSheetRemoteResult = {
+          source: "builtin",
+          verified: false,
+          payload: null,
+          note: "dev mock：速查表远程数据未接入，使用内置数据兜底",
+        };
+        return result;
       }
       default:
         throw err("UNKNOWN", `未知命令：${cmd}`);

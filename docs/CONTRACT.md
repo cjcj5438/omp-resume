@@ -28,7 +28,10 @@ MCP 原生配置管理、清理、记忆库（Mnemopi）浏览与维护、模型
   4.60–4.63 模型模式（§24）、4.64–4.67 会话右键菜单辅助（§25）、4.68 应用路径（§25.6）、
   4.69 新建模型规格（§21.9）、4.70 新建 agent 定义（§16.9）、4.71 插件检查更新、
   4.72 通用 Finder 显示（§25.7）、4.73 MCP 握手测试、4.74 记忆库全量备份（§18.8.9）、
-  4.75 聚焦在用会话的 iTerm 标签、4.76–4.81 Superagent 托管与代理（§26）。
+  4.75 聚焦在用会话的 iTerm 标签、4.76–4.81 Superagent 托管与代理（§26）、
+  4.82 速查表远程数据（§27）。
+
+§4.82 `get_cheatsheet_remote { forceRefresh } -> CheatSheetRemoteResult`（见 §27；永不因网络报错）。
 
 ## 1. 配置解析
 
@@ -2613,3 +2616,70 @@ debug 构建为 `<data_dir>/superagent-dev`（与 §26.1 同口径）。`validat
 `[sessions_dir] + extra_roots`，取第一个满足 `strip_prefix` 的根，
 之后的形状校验原样不动（见 §6 条目 4）。扫描（列表/菜单栏/清理）
 仍然只看 `sessions_dir`。
+
+## 27. 速查表远程数据（§4.82）
+
+应用启动后进入速查表页时优先拉作者仓库根目录的最新 `cheatsheet.json`，
+拉不到依次用本地缓存、静态内置数据兜底。远程拉取只走 Rust 后端（前端 CSP
+`connect-src` 只允许 ipc）。导出脚本 `scripts/export-cheatsheet.mjs` 负责在仓库根
+生成 `cheatsheet.json`（只写文件，不执行任何 Git 提交；提交与发布是人工动作）；
+生成 `cheatsheet.json.sig` 为可选，仅在显式指定
+私钥（`--key` 或 `OMP_CHEATSHEET_SIGN_KEY`）且本机有 `minisign` 时才生成，缺省
+不回退 updater 私钥、不生成 `.sig`，本节只定义消费侧。
+
+### 27.1 远程地址与验签
+
+- JSON：`https://raw.githubusercontent.com/cjcj5438/omp-resume/main/cheatsheet.json`；
+  签名同路径 `.sig`。两地址是 Rust 常量（`REMOTE_URL`/`REMOTE_SIG_URL`），便于将来改。
+- 拉取用系统 `curl -fsSL --max-time 15`（不新增 Rust 依赖）。
+- 验签：若存在系统 `minisign` 命令，用 updater 同一把公钥验签
+  （`tauri.conf.json` 的 `plugins.updater.pubkey`，与 §26.5 同一 minisign 公钥）：
+  `minisign -V -p <pubkey文件> -m cheatsheet.json -x cheatsheet.json.sig`。
+  有签名文件且 minisign 可用时验签失败绝不用（视为不可信，直走缓存/内置）。
+  无 minisign 命令、签名拉不到或远程未生成 `.sig`（导出脚本缺省不生成，见本节首段）
+  时跳过验签，直接用 HTTPS 拉取结果并在返回 `note` 标注「未验签」（`verified=false`，
+  默认降级）；验签通过 `verified=true`。
+
+### 27.2 `payload` 格式与校验
+
+顶层：`{schema:1, ompVersion:string, generatedAt:string,
+slashGroups:[{group,commands:[{name,aliases,args,zh,tag,examples,since?}]}],
+details.name->{when?,cautions?,params?:[{token,zh}],related?},
+cliCommands:[{name,args,zh,tag,examples,since?}],
+pinned:[], learningPaths:[], combos:[], advanced:[]}`。
+
+Rust 侧用 `serde_json::Value` 防御式读取手写校验（`cheatsheet::validate_payload`，
+失败返回中文原因含条目名，不写缓存）：`schema===1` 且 `ompVersion`/`generatedAt`
+非空；必填字符串/字符串数组字段必须存在且类型正确（空字符串允许）——分组 `group`、
+斜杠命令 `aliases`/`args`/`tag`/`examples`、cli 的 `args`/`zh`/`tag`/`examples`；
+斜杠命令 `name`/`zh` 非空、`examples` 1–3 条且首 token 为 `/name` 或其别名、
+`name` 全局唯一；cli 名称唯一、`examples` 以 `omp ` 开头且第二 token 等于命令名；
+`pinned` 每项能在 slash 中按名/别名找到；`details` 的 key 必须在 slash 名里存在、
+`params` 的 `token` 必须出现在该命令 `args` 中；`learningPaths` 条目 `id`/`title`/`goal`
+非空字符串、每步 `why` 非空字符串（`tryIt` 可空但若有须为字符串），`combos`/`advanced`
+条目 `id`/`title`/`when` 非空字符串（advanced 的 `level`/`tip` 若有须为字符串）、每步
+`note` 非空字符串；三者的每步 `cmd` 首 token 必须能在 slash 中通过 find 语义（名/别名）找到。
+
+前端 `src/cheatsheetRemote.ts` 的 `validateAndConvert` 做同规则宽松版二次校验，
+任一条失败整体丢弃回退内置；`details` 经 `detailsFromPayload` 转成
+`CheatSheetView` 的可选 `details` prop（缺省用静态 `OMP_COMMAND_DETAILS`）。
+
+### 27.3 缓存与选择策略
+
+- 缓存文件：应用数据目录（`meta::data_dir`，`OMP_RESUME_DATA_DIR` 可覆盖）下
+  `cheatsheet-cache.json`，内容 `{"verified":bool,"payload":…}`；写临时文件后
+  rename 原子替换。裸 payload 文件也兼容读（`verified=false`）。
+- `get_cheatsheet_remote { forceRefresh }`：`force=false` 时缓存存在且合法直接
+  返回 `cache`（秒开），否则拉远程；`force=true` 强制拉远程，失败回退缓存；
+  都不行返回 `builtin` 且 `payload=null`（前端用静态内置数据，`note` 恒为中文说明）。
+  远程成功写缓存并返回 `remote`。整个命令永不因网络问题报错（除不可恢复 IO
+  外），失败信息汇总进返回的 `note`（中文）供 UI 提示。
+- 返回 `{source:"remote"|"cache"|"builtin", verified:bool, payload, note}`，
+  与 `src/types.ts` 的 `CheatSheetRemoteResult` 逐字段对应；`api.ts` 的
+  `getCheatsheetRemote(forceRefresh)` 封装同仓库风格（后端基本不抛错）。
+- App 层只拉一次：进入速查表页时 `getCheatsheetRemote(false)`（CheatSheetView
+  按需挂载、非 keep-alive，状态留 App 层，避免每次切页重复拉远程）；
+  页头「刷新远程数据」走 `force=true`。`sourceLabel`：remote→「远程最新 ·
+  <ompVersion>」（verified 时加「已验签」）、cache→「本地缓存 · <版本>」、
+  builtin→不显示。已装版本与速查基准版本不一致仍用现有版本提示逻辑（基于 bundle
+  的 `ompVersion`）。

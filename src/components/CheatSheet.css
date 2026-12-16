@@ -63,6 +63,215 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 分组引导：一句话中文说明，扫一眼就知道这一组干嘛。 */
+.cheatsheet-group-guide {
+  margin: 2px 16px 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* 展开提示：告诉新手这一行点开能看场景，箭头随展开状态旋转。 */
+.cheatsheet-expand-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.cheatsheet-chevron {
+  transition: transform var(--motion-fast) ease;
+}
+
+.cheatsheet-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* ---- 开始页 ---- */
+
+.cheatsheet-start {
+  margin-top: var(--sp-4);
+}
+
+.cheatsheet-start-title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.cheatsheet-steps3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sp-3);
+}
+
+.cheatsheet-step3 {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  padding: var(--sp-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.cheatsheet-step3-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.cheatsheet-step3-text {
+  margin: 2px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.cheatsheet-intents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.cheatsheet-intent {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.cheatsheet-intent:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cheatsheet-daily-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+
+.cheatsheet-daily-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  padding: var(--sp-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cheatsheet-daily-card:hover {
+  background: var(--bg-hover);
+}
+
+.cheatsheet-daily-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cheatsheet-daily-zh {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.cheatsheet-daily-ex {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.cheatsheet-daily-copy {
+  margin-top: auto;
+  padding-top: var(--sp-1);
+}
+
+.cheatsheet-start-hint {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.cheatsheet-advanced-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.cheatsheet-advanced-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  align-items: flex-start;
+  padding: var(--sp-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cheatsheet-advanced-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.cheatsheet-advanced-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.cheatsheet-advanced-when {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.cheatsheet-advanced-tip {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.cheatsheet-firstpath {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.cheatsheet-firstpath-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cheatsheet-firstpath-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
 .cheatsheet-rows {
   list-style: none;
   margin: 0;
@@ -280,25 +489,13 @@
   min-width: 0;
 }
 
-/* 行内复制：平时收起，悬停或键盘聚焦到行内时出现。 */
+/* 行内复制：常显。新手不用猜复制按钮藏在哪，悬停逻辑已去掉。 */
 .cheatsheet-actions {
   flex: none;
   display: flex;
   gap: 4px;
   align-self: center;
-  opacity: 0;
-  transition: opacity var(--motion-fast) ease;
-}
-
-.cheatsheet-row:hover .cheatsheet-actions,
-.cheatsheet-row:focus-within .cheatsheet-actions {
   opacity: 1;
-}
-
-@media (hover: none) {
-  .cheatsheet-actions {
-    opacity: 1;
-  }
 }
 
 .cheatsheet-copy {
@@ -432,4 +629,17 @@ button.cheatsheet-step-cmd {
   .cheatsheet-step-cmd {
     width: 11em;
   }
+}
+
+/* since 徽章：远程新增命令的行内/详情标记（「19.7.0 新增」）。 */
+.cheatsheet-since-line {
+  margin: 2px 16px 0;
+}
+
+.cheatsheet-since {
+  font-size: 10px;
+}
+
+.cheatsheet-since-detail {
+  margin: 0;
 }

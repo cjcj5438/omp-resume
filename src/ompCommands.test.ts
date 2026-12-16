@@ -100,7 +100,7 @@ describe("版本提示", () => {
   });
 
   it("OMP_VERSION 固定为速查基准版本", () => {
-    expect(OMP_VERSION).toBe("19.1.1");
+    expect(OMP_VERSION).toBe("19.7.0");
   });
 });
 
@@ -156,21 +156,49 @@ describe("使用示例", () => {
   it("内置命令表本身不含扩展命令（扩展命令只在扩展分组里）", () => {
     const builtin = OMP_COMMANDS.filter((g) => g.group !== "扩展命令");
     const names = builtin.flatMap((g) => g.commands.map((c) => c.name));
-    expect(names).toHaveLength(89);
+    expect(names).toHaveLength(96);
     for (const n of ["review", "green", "annotate"]) expect(names).not.toContain(n);
   });
 
-  it("v19.1.1 登记 /commit 和 /unpin，不再登记 /seance", () => {
+  it("v19.7.0 登记 /commit、/unpin 与 7 条新命令，不再登记 /seance", () => {
     expect(findOmpCommand("/commit")?.name).toBe("commit");
     expect(findOmpCommand("/unpin")?.name).toBe("unpin");
     expect(findOmpCommand("seance")).toBeUndefined();
+    for (const n of ["perf", "precise", "refresh", "sampling", "schedule", "secrets", "ultrafast"]) {
+      expect(findOmpCommand(`/${n}`)?.name, n).toBe(n);
+    }
+    // /fast 在 19.7.0 仍在（speedToggle("fast")），只是参数收窄为 on|off|ultra。
+    expect(findOmpCommand("/fast")?.name).toBe("fast");
+  });
+
+  it("since 只出现在 19.7.0 新增名单且值等于基准版本（斜杠与终端）", () => {
+    const slashNew = ["perf", "precise", "refresh", "sampling", "schedule", "secrets", "ultrafast"];
+    for (const g of OMP_COMMANDS) {
+      for (const c of g.commands) {
+        if (c.since !== undefined) {
+          expect(slashNew, c.name).toContain(c.name);
+          expect(c.since, c.name).toBe(OMP_VERSION);
+        }
+      }
+    }
+    for (const n of slashNew) expect(findOmpCommand(`/${n}`)?.since, n).toBe(OMP_VERSION);
+    const cliNew = ["__complete", "debug", "launch", "mv", "render-system", "secrets", "size-bench", "spot", "wm-bench"];
+    for (const c of OMP_CLI_COMMANDS) {
+      if (c.since !== undefined) {
+        expect(cliNew, c.name).toContain(c.name);
+        expect(c.since, c.name).toBe(OMP_VERSION);
+      }
+    }
+    for (const n of cliNew) {
+      expect(OMP_CLI_COMMANDS.find((c) => c.name === n)?.since, n).toBe(OMP_VERSION);
+    }
   });
 });
 
 describe("终端子命令", () => {
-  it("54 个子命令按字母序排列，名称唯一且示例指向该子命令", () => {
+  it("63 个子命令按字母序排列，名称唯一且示例指向该子命令", () => {
     const names = OMP_CLI_COMMANDS.map((c) => c.name);
-    expect(names).toHaveLength(54);
+    expect(names).toHaveLength(63);
     expect(names).toEqual(expect.arrayContaining(["bash", "sh", "shell", "zsh"]));
     expect(new Set(names).size).toBe(names.length);
     expect(names).toEqual([...names].sort());

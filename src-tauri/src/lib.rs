@@ -17,6 +17,7 @@ pub mod model;
 pub mod model_bench;
 
 /// 清理候选（只读扫描；删除仍走 `delete_sessions`，见 CONTRACT §14）。
+pub mod cheatsheet;
 pub mod cleanup;
 pub mod config;
 pub mod history;
@@ -529,7 +530,8 @@ pub fn run() {
             superagent::superagent_restart,
             superagent::superagent_request,
             superagent::superagent_log_tail,
-            superagent::superagent_reset_state
+            superagent::superagent_reset_state,
+            cheatsheet::get_cheatsheet_remote
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")

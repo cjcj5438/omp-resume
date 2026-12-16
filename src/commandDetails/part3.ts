@@ -94,6 +94,8 @@ export const PART_3: Record<string, OmpCommandDetail> = {
       { token: "install", zh: "安装指定技能。" },
       { token: "installed", zh: "列出已安装的技能。" },
       { token: "update", zh: "更新已安装的技能。" },
+      { token: "learned", zh: "查看已学习（自动学习）的技能及其来源。" },
+      { token: "forget", zh: "删除一个已学习的技能（后跟技能名）。" },
     ],
     related: ["marketplace", "plugins", "skillful"],
   },
@@ -118,6 +120,19 @@ export const PART_3: Record<string, OmpCommandDetail> = {
       { token: "status", zh: "查看当前开关状态。" },
     ],
     related: ["skills"],
+  },
+  secrets: {
+    when: "需要把 API key 等密钥保存下来供会话引用、或查看/清理已保存与会话级密钥时用；值只在隐藏输入里填，不要写进命令行参数。",
+    params: [
+      { token: "list", zh: "列出已保存的密钥和会话级密钥（缺省动作）" },
+      { token: "add", zh: "在隐藏输入中保存一个新密钥，后跟密钥名" },
+      { token: "rm", zh: "删除一个已保存密钥，或用 #<n> 删除会话级密钥" },
+      { token: "<name>", zh: "要删除的已保存密钥名" },
+      { token: "#<n>", zh: "会话级密钥的编号（list 里显示的序号）" },
+      { token: "[name]", zh: "add 时的密钥名；省略则交互询问" },
+    ],
+    cautions: ["rm 会删除已保存密钥（会话级 #<n> 为删会话里的临时条目）；删前先 list 核对名字。保存位置可能是系统钥匙串或 agent.db，list 会标明存储处。"],
+    related: ["settings", "login"],
   },
   extensions: {
     when: "想在一个地方总览各类扩展（插件、技能、外部服务等）的状态并统一管理时。",

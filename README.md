@@ -122,7 +122,7 @@ Model **specs** are editable row by row in `models.yml`, with value-shape valida
 
 ### Cheat sheet
 
-A searchable reference pinned to **omp 19.1.1** (see [Command manual](#command-manual) for how it is verified): 92 slash commands (89 built-in and 3 bundled extensions), 54 terminal subcommands, 6 learning paths, and 12 multi-step recipes. `/skill:*` and local custom commands are intentionally unlisted. The page warns when the installed omp version differs.
+A searchable reference pinned to **omp 19.7.0** (see [Command manual](#command-manual) for how it is verified): 99 slash commands (96 built-in and 3 bundled extensions: `/review`, `/green`, `/annotate`), 63 terminal subcommands, 6 learning paths, 12 combo recipes, and 8 advanced plays. It opens on a beginner **Start** page — a three-step how-to, intent shortcuts you can search with plain Chinese wording, the everyday essentials, and a preview of the advanced plays — and the copy buttons are always visible. New entries carry a `since` field and show a "19.7.0 新增" badge in the UI. The data lives in `cheatsheet.json` at the repo root: on launch the app fetches the latest copy from GitHub, validates it, and silently falls back to the local cache and then the built-in data if the fetch fails; a source badge shows which of the three served the page (remote latest / local cache / built-in). Refreshing it is a doc-only change — update it with the `cj-omp-cmd` skill (`skills/cj-omp-cmd/`) or `scripts/export-cheatsheet.mjs` and push the single JSON; no app release is needed. `/skill:*` and local custom commands are intentionally unlisted. The page still warns when the installed omp version differs from the pinned one.
 
 ![Cheat sheet](docs/media/cheatsheet.jpg)
 
@@ -206,13 +206,13 @@ Three layers of commands meet in this repo. They are verified differently — do
 
 | Layer | What | Source of truth | Verified by |
 |---|---|---|---|
-| **omp slash commands** | 92 entries in the cheat sheet: 89 built-in + 3 bundled extensions (`/review`, `/green`, `/annotate`) | The [`v19.1.1` slash command registry](https://github.com/can1357/oh-my-pi/tree/v19.1.1/packages/coding-agent/src/slash-commands) | `src/ompCommands.test.ts` (count, existence, aliases, example rules) + upstream diff |
-| **omp terminal subcommands** | 54 entries (`omp <name>`) in the cheat sheet | The [`v19.1.1` CLI registry](https://github.com/can1357/oh-my-pi/blob/v19.1.1/packages/coding-agent/src/cli-commands.ts) and `omp --help` | `src/ompCommands.test.ts` (count, uniqueness, alphabetical order, example shape) + upstream diff |
-| **omp-resume IPC commands** | 87 Tauri commands in `generate_handler!` that the UI calls (§4.2–§4.81 with §4.1 deleted plus unnumbered tray/panel/history/meta commands) | `docs/CONTRACT.md` §4 + `src-tauri/src/lib.rs` `generate_handler!` | `cargo test` + `vitest run` + mock coverage test |
+| **omp slash commands** | 99 entries in the cheat sheet: 96 built-in + 3 bundled extensions (`/review`, `/green`, `/annotate`) | The [`v19.7.0` slash command registry](https://github.com/can1357/oh-my-pi/tree/v19.7.0/packages/coding-agent/src/slash-commands) | `src/ompCommands.test.ts` (count, existence, aliases, example rules) + upstream diff |
+| **omp terminal subcommands** | 63 entries (`omp <name>`) in the cheat sheet | The [`v19.7.0` CLI registry](https://github.com/can1357/oh-my-pi/blob/v19.7.0/packages/coding-agent/src/cli-commands.ts) and `omp --help` | `src/ompCommands.test.ts` (count, uniqueness, alphabetical order, example shape) + upstream diff |
+| **omp-resume IPC commands** | 88 Tauri commands in `generate_handler!` that the UI calls (§4.2–§4.82 with §4.1 deleted plus unnumbered tray/panel/history/meta commands) | `docs/CONTRACT.md` §4 + `src-tauri/src/lib.rs` `generate_handler!` | `cargo test` + `vitest run` + mock coverage test |
 
 Rules that follow from this:
 
-- **Cheat sheet entries are static data, refreshed per omp release.** Compare the built-in slash registry and CLI registry between upstream tags. Use the TUI, RPC `available_commands_update` (a subset of slash commands), and CLI command help to check spelling, aliases, and arguments. Update `OMP_VERSION`, affected reference data and tests, and this README together.
+- **Cheat sheet entries are served from `cheatsheet.json` at the repo root.** The app fetches the latest copy from GitHub on launch and validates it, falling back to the local cache and then the built-in static table; that built-in table (`src/ompCommands.ts`) is the fallback and the export seed, not the live source. To refresh it, compare the built-in slash registry and CLI registry between upstream tags — checking spelling, aliases, and arguments against the TUI, RPC `available_commands_update` (a subset of slash commands), and CLI command help — then update it with the `cj-omp-cmd` skill or `scripts/export-cheatsheet.mjs` and push the single JSON; no app release is needed. `OMP_VERSION` must still move in step with the documented omp version.
 - **IPC commands follow the contract first.** `docs/CONTRACT.md` §0: every new command changes the contract, `model.rs`, `types.ts`, `api.ts`, and the `generate_handler!` registration together. The contract wins on any disagreement.
 - **Superagent daemon HTTP paths are not IPC commands.** The panel talks to the daemon over `/orchestrator/api/*` through the single `superagent_request` proxy; daemon endpoints are specified in `superagent/src/app/api.ts` and `docs/CONTRACT.md` §26.2, not in §4.
 
@@ -230,7 +230,7 @@ flowchart LR
     end
 
     subgraph app["omp-resume"]
-        RS["Rust core<br/>87 IPC commands"]
+        RS["Rust core<br/>88 IPC commands"]
         UI["React UI<br/>shell pages · stage · panel"]
         MB["menu bar poller<br/>flock + JSONL tail"]
         SA["Superagent daemon<br/>omp run · unix socket"]
@@ -254,7 +254,7 @@ flowchart LR
 - **In-use detection is a real `flock` probe** on omp's ownership lock, not a heuristic.
 - **Config writes are validated** against a whitelist, use atomic temp-file + rename, and carry a revision so a concurrent edit surfaces as a conflict instead of being clobbered.
 - **Memory deletion always backs up first.**
-- Everything is local. No telemetry and no analytics; the only network calls are the updater, `omp update`, `omp bench`, the MCP handshake probe (system curl for http/sse, spawned stdio otherwise), the Superagent daemon's GitHub/Feishu traffic (only when you enable it), and the omp operations you explicitly trigger (plugins/marketplaces, skills update, skills discovery, model sandbox checks).
+- Everything is local. No telemetry and no analytics; the only network calls are the updater, the cheat sheet fetch on launch (only this repo's `cheatsheet.json` from GitHub, validated before use and silently falling back to the local cache then the built-in data on failure — no usage data is reported), `omp update`, `omp bench`, the MCP handshake probe (system curl for http/sse, spawned stdio otherwise), the Superagent daemon's GitHub/Feishu traffic (only when you enable it), and the omp operations you explicitly trigger (plugins/marketplaces, skills update, skills discovery, model sandbox checks).
 
 ### Repo layout
 
@@ -262,8 +262,9 @@ flowchart LR
 src/                 React front end (81 test files, 731 tests)
 src/stage/           Agent Stage: sprites, layout, scene, timeline
 src/components/      Views: sessions, stage, config, tools, settings, superagent
-src/ompCommands.ts   Cheat sheet: slash registry pinned to omp 19.1.1
-src-tauri/src/       Rust core (523 tests, 87 IPC commands)
+src/ompCommands.ts   Cheat sheet data, pinned to omp 19.7.0 (built-in fallback / export seed)
+cheatsheet.json      Remotely-served cheat sheet document at the repo root (CONTRACT §27)
+src-tauri/src/       Rust core (523 tests, 88 IPC commands)
   sessions/          JSONL scan, tree building, conversation parsing
   stage/             Incremental cursors + actor state machine
   usage/             Per-session usage, redaction, caching
@@ -279,6 +280,8 @@ superagent/          Orchestrator package: daemon + embeddable panel (1130 tests
   prompts/ skills/ plugin/  Bundled prompt pack, skill manuals, plugin template
 docs/CONTRACT.md     Authoritative spec: formats, commands, semantics, error codes
 docs/DECISIONS.md    Frozen D1–D13 log of measured evidence behind past choices
+scripts/export-cheatsheet.mjs  Regenerates and pushes cheatsheet.json; no app release needed
+skills/cj-omp-cmd/   Skill for refreshing the cheat sheet per omp version
 ```
 
 `docs/CONTRACT.md` is the source of truth: for any command, the contract, `model.rs`, `types.ts` and `api.ts` must agree, and the contract wins.

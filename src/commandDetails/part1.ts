@@ -17,8 +17,22 @@ export const PART_1: Record<string, OmpCommandDetail> = {
       { token: "session id", zh: "要恢复的会话编号（用列表里显示的前缀即可）。" },
       { token: "@claude", zh: "恢复一个 Claude Code 导出的会话。" },
       { token: "@codex", zh: "恢复一个 Codex 导出的会话。" },
+      { token: "@agy", zh: "恢复一个 Antigravity CLI 导出的会话。" },
     ],
     related: ["unpin", "pin", "new"],
+  },
+  schedule: {
+    when: "想让一条 prompt 晚点再发时用：可以定一段时间后、某个时刻，或等服务商限额重置后自动续跑，不用守着终端。",
+    params: [
+      { token: "2h30m", zh: "时长写法（如 2h30m），到期后发出后面的 prompt。" },
+      { token: "14:05", zh: "时刻写法（如 14:05），到点发出后面的 prompt。" },
+      { token: "reset", zh: "等限额重置后发出后面的 prompt（reset）。" },
+      { token: "list", zh: "列出已定的待发 prompt。" },
+      { token: "cancel", zh: "取消一条待发 prompt，后跟 <id|all>。" },
+      { token: "<id|all>", zh: "要取消的编号，或 all 表示全部取消。" },
+      { token: "<prompt>", zh: "到时要自动发送的提示内容。" },
+    ],
+    related: ["queue", "usage"],
   },
   pin: {
     when: "有几个常用会话、希望它们一直排在恢复列表顶部时用；对已置顶的会话再执行一次即取消置顶。",
@@ -65,6 +79,7 @@ export const PART_1: Record<string, OmpCommandDetail> = {
       { token: "info", zh: "查看当前会话的信息。" },
       { token: "delete", zh: "删除当前会话。" },
       { token: "pin", zh: "给本会话绑定 OAuth 账号。" },
+      { token: "unpin", zh: "取消本会话绑定的 OAuth 账号，恢复自动选择。" },
       { token: "account", zh: "要绑定的账号，缺省时从可用账号里选。" },
     ],
     cautions: ["delete 子命令会删掉当前会话，无法恢复。"],
@@ -147,6 +162,11 @@ export const PART_1: Record<string, OmpCommandDetail> = {
     params: [{ token: "focus instructions", zh: "交代摘要里必须保留的重点，例如保留失败排查过程。" }],
     cautions: ["交接后当前上下文会被压缩，没写进摘要的细节会丢失，交代重点时尽量具体。"],
     related: ["compact", "clear", "export"],
+  },
+  refresh: {
+    when: "改了工具、MCP、技能或设置，但还没生效、又不想重启时用；会立即应用挂起的上下文变更，没有挂起变更时则无事发生。",
+    cautions: ["应用变更会让下一次请求重写已缓存的 prompt，prompt cache 断一次，多花一轮缓存成本。"],
+    related: ["reload-plugins", "mcp", "settings", "skills"],
   },
   context: {
     when: "感觉回答变差、怀疑上下文快爆了，想先看清各类内容各占了多少空间再决定怎么瘦身时用。",

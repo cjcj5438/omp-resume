@@ -2019,3 +2019,16 @@ pub struct SuperagentResponse {
     pub status: u16,
     pub body: String,
 }
+
+/// `get_cheatsheet_remote` 返回（CONTRACT §4.82 / §27）：payload 为已校验的
+/// 远程速查表原文（`serde_json::Value`）；`builtin` 时为 null，前端用内置数据。
+/// `note` 为中文提示（失败原因 / 未验签说明等）；`source` ∈ remote|cache|builtin。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheatSheetRemoteResult {
+    pub source: String,
+    pub verified: bool,
+    pub payload: Option<serde_json::Value>,
+    #[serde(default)]
+    pub note: Option<String>,
+}

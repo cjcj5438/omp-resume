@@ -158,10 +158,10 @@ export function filterOmpCombos(combos: OmpCombo[], query: string): OmpCombo[] {
   const q = query.trim().toLowerCase().replace(/^\/+/, "");
   if (!q) return combos;
   return combos.filter((c) => {
-    if (c.title.toLowerCase().includes(q)) return true;
-    if (c.when.toLowerCase().includes(q)) return true;
-    return c.steps.some(
-      (s) => s.cmd.toLowerCase().includes(q) || s.note.toLowerCase().includes(q),
+    if ((c.title ?? "").toLowerCase().includes(q)) return true;
+    if ((c.when ?? "").toLowerCase().includes(q)) return true;
+    return (c.steps ?? []).some(
+      (s) => (s.cmd ?? "").toLowerCase().includes(q) || (s.note ?? "").toLowerCase().includes(q),
     );
   });
 }

@@ -55,6 +55,7 @@ import type {
   SkillsListResult,
   SuperagentHttpMethod,
   SuperagentResponse,
+  CheatSheetRemoteResult,
   SuperagentStatus,
   TreeData,
   SessionUsage,
@@ -624,4 +625,9 @@ export function superagentRequest(
 /** 守护进程日志末尾 N 行（1..=2000，后端钳制之外前端也只传合法值）。 */
 export function superagentLogTail(lines: number): Promise<string[]> {
   return call("superagent_log_tail", { lines });
+}
+
+/** CONTRACT §4.82：速查表远程数据；后端永不因网络报错，失败在返回 `note` 里。后端基本不抛错。 */
+export function getCheatsheetRemote(forceRefresh: boolean): Promise<CheatSheetRemoteResult> {
+  return call("get_cheatsheet_remote", { forceRefresh });
 }

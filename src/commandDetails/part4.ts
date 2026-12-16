@@ -42,6 +42,12 @@ export const PART_4: Record<string, OmpCommandDetail> = {
     ],
     related: ["usage", "trace"],
   },
+  perf: {
+    when: "界面卡顿、怀疑 CPU 被占满时用：查看 CPU 采样报告，看哪些函数最吃 CPU、哪些卡顿最严重。",
+    params: [{ token: "days", zh: "往前看的天数，1–30，缺省 7 天。" }],
+    cautions: ["只读报告，本身不改任何东西；没有采样数据时会说明采样未开启或暂无报告。"],
+    related: ["debug", "stats", "trace"],
+  },
   usage: {
     when: "想确认各服务商的剩余额度、限额重置时间，或用量显示不对想重拉时用它。",
     params: [
