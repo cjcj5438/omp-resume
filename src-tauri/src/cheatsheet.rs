@@ -71,14 +71,6 @@ fn opt_str_arr(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<Vec<Str
     }
 }
 
-fn opt_str_field(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<String, String> {
-    match obj.get(key) {
-        None => Ok(String::new()),
-        Some(Value::String(s)) => Ok(s.clone()),
-        Some(_) => Err(format!("速查表字段格式非法：{ctx} 的 {key} 必须是字符串")),
-    }
-}
-
 /// 必填字符串字段：缺失或非字符串都拒绝（与前端 `validateAndConvert` 同口径；
 /// 空字符串本身允许，如无参数命令的 `args=""`）。
 fn req_str_field(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<String, String> {
@@ -115,9 +107,7 @@ fn req_str_arr(obj: &Map<String, Value>, key: &str, ctx: &str) -> Result<Vec<Str
 }
 
 struct SlashEntry {
-    name: String,
     norm: String,
-    aliases_norm: HashSet<String>,
     args: String,
 }
 
@@ -287,18 +277,10 @@ pub fn validate_payload(v: &Value) -> Result<(), String> {
                 return Err(format!("速查表命令名重复：{name}"));
             }
             find_set.insert(norm.clone());
-            let mut aliases_norm = HashSet::new();
             for a in &aliases {
-                let an = norm_name(a);
-                find_set.insert(an.clone());
-                aliases_norm.insert(an);
+                find_set.insert(norm_name(a));
             }
-            entries.push(SlashEntry {
-                name,
-                norm,
-                aliases_norm,
-                args,
-            });
+            entries.push(SlashEntry { norm, args });
         }
     }
     let _ = &entries;
@@ -594,6 +576,7 @@ fn make_result(
 /// - `force_refresh=false`：缓存存在且合法直接返回 `cache`，否则拉远程；
 /// - `force_refresh=true`：强制拉远程，失败回退缓存；
 /// - 都不行返回 `builtin`（payload=null，前端用静态内置数据）。
+///
 /// 永不因网络问题报错；失败原因汇总进 `note`（中文）。
 pub fn get_cheatsheet_remote_impl(data_dir: &Path, force_refresh: bool) -> CheatSheetRemoteResult {
     let mut notes: Vec<String> = Vec::new();
@@ -744,7 +727,8 @@ mod tests {
     #[test]
     fn validate_rejects_missing_required_fields() {
         // 必填字段缺失必须在写缓存前拒绝，否则前端二次校验会整体丢弃、坏缓存被反复命中。
-        let mut by_path: Vec<(&str, Box<dyn Fn(&mut Value)>, &str)> = vec![
+        type Case<'a> = (&'a str, Box<dyn Fn(&mut Value)>, &'a str);
+        let mut by_path: Vec<Case> = vec![
             (
                 "aliases",
                 Box::new(|v: &mut Value| {
